@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import { useCheckoutStore } from '@/store/checkoutStore';
+import { useCheckoutFlowStore } from '@/store/checkoutFlowStore';
 import { useCartStore } from '@/store/cartStore';
 import { getDraft, updateDraft } from '@/lib/checkout';
 
@@ -13,20 +14,55 @@ export function useCheckoutDraft() {
     const setShippingInfo = useCheckoutStore((s) => s.setShippingInfo);
     const setShippingMethod = useCheckoutStore((s) => s.setShippingMethod);
     const setPaymentMethod = useCheckoutStore((s) => s.setPaymentMethod);
+    const isCartHydrated = useCartStore((s) => s.isHydrated);
+    const setDraftHydrated = useCheckoutFlowStore((s) => s.setDraftHydrated);
+    const setLastAppliedDefaultAddressId = useCheckoutFlowStore(
+        (s) => s.setLastAppliedDefaultAddressId
+    );
 
     const hydratedRef = useRef(false);
+    const hydratedDoneRef = useRef(false);
     const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const lastSyncedRef = useRef<string>('');
+    const mountedRef = useRef(true);
 
-    // Hidratar desde backend al montar
+    // Al desmontar el layout de checkout, el borrador deja de estar hidratado.
     useEffect(() => {
-        if (!user || hydratedRef.current) return;
+        mountedRef.current = true;
+        return () => {
+            mountedRef.current = false;
+            setDraftHydrated(false);
+            // Cada nuevo ingreso al checkout debe reaplicar la predeterminada.
+            setLastAppliedDefaultAddressId(null);
+        };
+    }, [setDraftHydrated, setLastAppliedDefaultAddressId]);
+
+    // Hidratar desde backend al montar (esperando a que el carrito esté listo)
+    useEffect(() => {
+        if (!isCartHydrated) return;
+
+        if (!user) {
+            hydratedDoneRef.current = true;
+            setDraftHydrated(true);
+            return;
+        }
+        if (hydratedDoneRef.current) {
+            setDraftHydrated(true);
+            return;
+        }
+        if (hydratedRef.current) return; // hidratación en curso
+
         const items = useCartStore.getState().items;
-        if (items.length === 0) return; // No hay items, no cargar draft
+        if (items.length === 0) {
+            hydratedDoneRef.current = true;
+            setDraftHydrated(true);
+            return;
+        }
         hydratedRef.current = true;
 
         getDraft()
             .then((draft) => {
+                if (!mountedRef.current) return;
                 if (draft.address && typeof draft.address === 'object') {
                     setShippingInfo(draft.address as any);
                 }
@@ -42,9 +78,15 @@ export function useCheckoutDraft() {
                     shippingMethod: draft.shippingMethod,
                     paymentMethod: draft.paymentMethod,
                 });
+                hydratedDoneRef.current = true;
+                setDraftHydrated(true);
             })
-            .catch(() => { /* ignorar errores de hidratación */ });
-    }, [user]);
+            .catch(() => {
+                /* ignorar errores de hidratación */
+                hydratedDoneRef.current = true;
+                if (mountedRef.current) setDraftHydrated(true);
+            });
+    }, [user, isCartHydrated, setShippingInfo, setShippingMethod, setPaymentMethod, setDraftHydrated]);
 
     // Auto-guardar con debounce
     useEffect(() => {

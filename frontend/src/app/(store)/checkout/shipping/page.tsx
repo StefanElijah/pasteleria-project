@@ -10,9 +10,10 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useCheckoutFlowStore } from '@/store/checkoutFlowStore';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import api from '@/lib/axios';
 import { toTitleCase } from '@/lib/format';
 import { Region, Ciudad, Comuna, Address } from '@/types';
@@ -36,6 +37,9 @@ export default function ShippingStep() {
         shippingInfo, setShippingInfo, setShippingMethod, shippingMethod,
         saveAddress, setSaveAddress, selectedAddressId, setSelectedAddressId,
     } = useCheckoutStore();
+    const {
+        draftHydrated, lastAppliedDefaultAddressId, setLastAppliedDefaultAddressId,
+    } = useCheckoutFlowStore();
     const router = useRouter();
 
     const [form, setForm] = useState(shippingInfo);
@@ -45,6 +49,8 @@ export default function ShippingStep() {
     const [ciudades, setCiudades] = useState<Ciudad[]>([]);
     const [comunas, setComunas] = useState<Comuna[]>([]);
     const [savedAddresses, setSavedAddresses] = useState<Address[]>([]);
+    const [addressesLoaded, setAddressesLoaded] = useState(false);
+    const userSelectedAddressRef = useRef(false);
 
     useEffect(() => {
         if (user && !shippingInfo.primerNombreDestinatario) {
@@ -58,32 +64,109 @@ export default function ShippingStep() {
         }
     }, []);
 
-    // Cargar direcciones guardadas y precargar la predeterminada (usuario logueado)
+    const applyAddress = useCallback((dir: Address) => {
+        const fields = {
+            calle: dir.calle || '',
+            numero: dir.numero || '',
+            regionId: dir.comuna?.region?.id || '',
+            regionNombre: dir.comuna?.region?.nombre || '',
+            comunaId: dir.comunaId || '',
+            comunaNombre: dir.comuna?.nombre || '',
+            ciudadId: dir.ciudadId || '',
+            ciudadNombre: dir.ciudad?.nombre || '',
+            tipoVivienda: dir.tipoVivienda || '',
+        };
+        setForm((prev) => ({ ...prev, ...fields }));
+        // Actualizar el store de inmediato para que el borrador del servidor
+        // quede sincronizado y la selección sobreviva a la navegación.
+        setShippingInfo(fields);
+        setSelectedAddressId(dir.id);
+    }, [setShippingInfo, setSelectedAddressId]);
+
+    // Cargar direcciones guardadas (usuario logueado)
     useEffect(() => {
-        if (!user) return;
+        if (!user) {
+            setSavedAddresses([]);
+            setAddressesLoaded(true);
+            return;
+        }
+        let active = true;
+        setAddressesLoaded(false);
         api.get('/addresses')
             .then(({ data }) => {
-                const lista: Address[] = data;
-                setSavedAddresses(lista);
-                if (!shippingInfo.calle && lista.length > 0) {
-                    const elegida = lista.find((a) => a.isDefault) || lista[0];
-                    setSelectedAddressId(elegida.id);
-                    setForm((prev) => ({
-                        ...prev,
-                        calle: elegida.calle || '',
-                        numero: elegida.numero || '',
-                        regionId: (elegida.comuna as any)?.region?.id || prev.regionId,
-                        regionNombre: (elegida.comuna as any)?.region?.nombre || prev.regionNombre,
-                        comunaId: elegida.comunaId || '',
-                        comunaNombre: elegida.comuna?.nombre || '',
-                        ciudadId: (elegida as any).ciudadId || '',
-                        ciudadNombre: (elegida as any).ciudad?.nombre || '',
-                        tipoVivienda: elegida.tipoVivienda || '',
-                    }));
-                }
+                if (!active) return;
+                setSavedAddresses(data);
+                setAddressesLoaded(true);
             })
-            .catch(() => setSavedAddresses([]));
+            .catch(() => {
+                if (!active) return;
+                setSavedAddresses([]);
+                setAddressesLoaded(true);
+            });
+        return () => { active = false; };
     }, [user]);
+
+    // Resolver la dirección de envío recién cuando el borrador y las direcciones
+    // están listos, para que la predeterminada no sea pisada por datos antiguos.
+    useEffect(() => {
+        if (!user || !addressesLoaded || !draftHydrated) return;
+
+        const defaultAddress = savedAddresses.find((a) => a.isDefault) || null;
+        const currentShipping = useCheckoutStore.getState().shippingInfo;
+        const matchesAddress = (a: Address) =>
+            currentShipping.calle === a.calle
+            && currentShipping.numero === a.numero
+            && currentShipping.comunaId === a.comunaId;
+        // El borrador pudo dejar otra dirección guardada pisando a la
+        // predeterminada. Si el formulario tiene una dirección distinta que sí
+        // está guardada (y no fue una selección manual), restauramos la default.
+        const draftHasOtherSavedAddress = !!defaultAddress
+            && selectedAddressId === defaultAddress.id
+            && savedAddresses.some((a) => a.id !== defaultAddress.id && matchesAddress(a));
+
+        // Si la predeterminada cambió en el perfil (o es la primera carga),
+        // siempre debe mandar la nueva predeterminada. No pisar una selección
+        // manual hecha mientras cargaba el borrador.
+        if (
+            !userSelectedAddressRef.current
+            && defaultAddress
+            && (
+                defaultAddress.id !== lastAppliedDefaultAddressId
+                || draftHasOtherSavedAddress
+            )
+        ) {
+            applyAddress(defaultAddress);
+            setLastAppliedDefaultAddressId(defaultAddress.id);
+            return;
+        }
+
+        // La dirección seleccionada ya no existe: volver a la predeterminada
+        // o a la primera dirección guardada.
+        if (selectedAddressId && !savedAddresses.some((a) => a.id === selectedAddressId)) {
+            const fallback = defaultAddress || savedAddresses[0];
+            if (fallback) {
+                applyAddress(fallback);
+                setLastAppliedDefaultAddressId(defaultAddress?.id ?? null);
+            }
+            return;
+        }
+
+        // Sin dirección en el formulario: precargar la predeterminada o la primera.
+        if (!currentShipping.calle && savedAddresses.length > 0) {
+            const fallback = defaultAddress || savedAddresses[0];
+            applyAddress(fallback);
+            if (defaultAddress) setLastAppliedDefaultAddressId(defaultAddress.id);
+        }
+    }, [
+        user,
+        addressesLoaded,
+        draftHydrated,
+        savedAddresses,
+        selectedAddressId,
+        lastAppliedDefaultAddressId,
+        applyAddress,
+        setLastAppliedDefaultAddressId,
+    ]);
 
     // Cargar regiones y preseleccionar si hay una sola
     useEffect(() => {
@@ -230,19 +313,8 @@ export default function ShippingStep() {
                             onValueChange={(id) => {
                                 const dir = savedAddresses.find((a) => a.id === id);
                                 if (!dir) return;
-                                setSelectedAddressId(id);
-                                setForm((prev) => ({
-                                    ...prev,
-                                    calle: dir.calle || '',
-                                    numero: dir.numero || '',
-                                    regionId: (dir.comuna as any)?.region?.id || prev.regionId,
-                                    regionNombre: (dir.comuna as any)?.region?.nombre || prev.regionNombre,
-                                    comunaId: dir.comunaId || '',
-                                    comunaNombre: dir.comuna?.nombre || '',
-                                    ciudadId: (dir as any).ciudadId || '',
-                                    ciudadNombre: (dir as any).ciudad?.nombre || '',
-                                    tipoVivienda: dir.tipoVivienda || '',
-                                }));
+                                userSelectedAddressRef.current = true;
+                                applyAddress(dir);
                             }}
                         >
                             <SelectTrigger className="w-full">
