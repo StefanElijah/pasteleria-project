@@ -155,16 +155,16 @@ export default function ReviewStep() {
 
         return (
             <div className="text-center py-8">
-                <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <CheckCircle className="w-10 h-10 text-green-600" />
+                <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-sage/15">
+                    <CheckCircle className="h-10 w-10 text-sage" />
                 </div>
-                <h2 className="text-2xl font-bold mb-2">Pedido confirmado</h2>
-                <p className="text-gray-500 mb-4">
-                    Tu pedido <strong>{orderCreated.numeroPedido}</strong> ha sido registrado exitosamente.
+                <h2 className="text-3xl font-semibold text-chocolate mb-2">Pedido confirmado</h2>
+                <p className="text-muted-foreground mb-4">
+                    Tu pedido <strong className="text-chocolate">{orderCreated.numeroPedido}</strong> ha sido registrado exitosamente.
                 </p>
 
                 {orderCreated.envio?.fechaEstimadaEntrega && (
-                    <p className="text-sm text-gray-500 mb-6">
+                    <p className="text-sm text-muted-foreground mb-6">
                         Fecha estimada de entrega:{' '}
                         {new Date(orderCreated.envio.fechaEstimadaEntrega).toLocaleDateString('es-CL', {
                             weekday: 'long',
@@ -176,41 +176,40 @@ export default function ReviewStep() {
                 )}
 
                 {isGuest && trackingUrl && (
-                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 max-w-md mx-auto text-left">
-                        <p className="text-sm font-semibold text-blue-900 mb-2">
+                    <div className="mx-auto mb-6 max-w-md rounded-2xl border border-gold/30 bg-blush/25 p-4 text-left">
+                        <p className="text-sm font-semibold text-wine mb-2">
                             Guarda este enlace para ver tu pedido:
                         </p>
                         <div className="flex items-center gap-2">
                             <input
                                 readOnly
                                 value={trackingUrl}
-                                className="flex-1 text-xs px-2 py-1.5 border rounded bg-white"
+                                className="flex-1 rounded-lg border border-sand bg-warm-white px-2 py-1.5 text-xs"
                             />
                             <Button size="sm" variant="outline" onClick={handleCopyLink}>
                                 {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                             </Button>
                         </div>
-                        <p className="text-xs text-blue-700 mt-2">
+                        <p className="text-xs text-muted-foreground mt-2">
                             También te lo enviaremos por email a {guestEmail}.
                         </p>
                     </div>
                 )}
 
                 {isGuest && (
-                    <div className="bg-rose-50 border border-rose-200 rounded-lg p-5 mb-6 max-w-md mx-auto text-left">
-                        <p className="font-semibold text-rose-900 mb-2">¡Crea tu cuenta y gana beneficios!</p>
-                        <ul className="text-sm text-rose-800 space-y-1 mb-3 list-disc pl-4">
+                    <div className="mx-auto mb-6 max-w-md rounded-2xl border border-wine/20 bg-blush/30 p-5 text-left">
+                        <p className="font-semibold text-wine mb-2">¡Crea tu cuenta y gana beneficios!</p>
+                        <ul className="text-sm text-wine/80 space-y-1 mb-3 list-disc pl-4">
                             <li><strong>500 puntos de bienvenida</strong> (equivalen a $500)</li>
                             <li>Cupón de <strong>10% de descuento</strong> en tu próxima compra</li>
                             <li>Acumula puntos en cada compra y súbelos a descuentos</li>
                             <li>Sigue el historial de todos tus pedidos</li>
                         </ul>
-                        <p className="text-xs text-rose-700 mb-3">
+                        <p className="text-xs text-wine/70 mb-3">
                             Regístrate con <strong>{guestEmail}</strong> y tus compras anteriores aparecerán en tu cuenta.
                         </p>
                         <div className="flex gap-2">
                             <Button
-                                className="bg-rose-600 hover:bg-rose-700"
                                 onClick={() => router.push(`/auth/register?email=${encodeURIComponent(guestEmail)}`)}
                             >
                                 Registrarse
@@ -239,8 +238,8 @@ export default function ReviewStep() {
     if (items.length === 0) {
         return (
             <div className="text-center py-12">
-                <h2 className="text-xl font-bold mb-2">No hay un pedido para confirmar</h2>
-                <p className="text-gray-500 mb-6">Tu carrito está vacío.</p>
+                <h2 className="text-2xl font-semibold text-chocolate mb-2">No hay un pedido para confirmar</h2>
+                <p className="text-muted-foreground mb-6">Tu carrito está vacío.</p>
                 <Button onClick={() => router.push('/')}>Ir a comprar</Button>
             </div>
         );
@@ -248,16 +247,17 @@ export default function ReviewStep() {
 
     return (
         <div>
-            <h2 className="text-xl font-bold mb-6">Confirmar pedido</h2>
+            <p className="font-accent text-2xl text-gold-dark">Paso 4</p>
+            <h2 className="mb-6 mt-1 text-2xl font-semibold text-chocolate">Confirmar pedido</h2>
 
             <div className="space-y-6">
-                <div className="border rounded-lg p-4">
+                <div className="rounded-2xl border border-sand/70 bg-warm-white p-4">
                     <div className="flex items-center gap-2 mb-3">
-                        <MapPin className="w-5 h-5 text-gray-500" />
+                        <MapPin className="w-5 h-5 text-muted-foreground" />
                         <h3 className="font-semibold">Dirección de envío</h3>
                     </div>
-                    <div className="text-sm text-gray-600 space-y-1">
-                        <p className="font-medium text-gray-900">
+                    <div className="text-sm text-muted-foreground space-y-1">
+                        <p className="font-medium text-chocolate">
                             {shippingInfo.primerNombreDestinatario} {shippingInfo.primerApellidoDestinatario}
                         </p>
                         <p>
@@ -272,19 +272,19 @@ export default function ReviewStep() {
                     </div>
                 </div>
 
-                <div className="border rounded-lg p-4">
+                <div className="rounded-2xl border border-sand/70 bg-warm-white p-4">
                     <div className="flex items-center gap-2 mb-3">
-                        <Package className="w-5 h-5 text-gray-500" />
+                        <Package className="w-5 h-5 text-muted-foreground" />
                         <h3 className="font-semibold">Método de envío</h3>
                     </div>
                     <p className="text-sm">{shippingMethod}</p>
                     {calculatingShipping ? (
-                        <p className="text-sm text-gray-400">Calculando costo...</p>
+                        <p className="text-sm text-muted-foreground/70">Calculando costo...</p>
                     ) : (
                         <p className="text-sm font-medium">${displayShipping.toLocaleString()}</p>
                     )}
                     {!calculatingShipping && fechaEstimada && (
-                        <p className="text-sm text-gray-500 mt-1">
+                        <p className="text-sm text-muted-foreground mt-1">
                             Fecha estimada de entrega:{' '}
                             {new Date(fechaEstimada).toLocaleDateString('es-CL', {
                                 weekday: 'long',
@@ -296,9 +296,9 @@ export default function ReviewStep() {
                     )}
                 </div>
 
-                <div className="border rounded-lg p-4">
+                <div className="rounded-2xl border border-sand/70 bg-warm-white p-4">
                     <div className="flex items-center gap-2 mb-3">
-                        <CreditCard className="w-5 h-5 text-gray-500" />
+                        <CreditCard className="w-5 h-5 text-muted-foreground" />
                         <h3 className="font-semibold">Método de pago</h3>
                     </div>
                     <p className="text-sm">
@@ -313,9 +313,9 @@ export default function ReviewStep() {
                 </div>
 
                 {user && puntosSaldo >= 500 && (
-                    <div className="border rounded-lg p-4">
+                    <div className="rounded-2xl border border-sand/70 bg-warm-white p-4">
                         <h3 className="font-semibold mb-2">Usar mis puntos</h3>
-                        <p className="text-sm text-gray-500 mb-2">
+                        <p className="text-sm text-muted-foreground mb-2">
                             Saldo: {puntosSaldo.toLocaleString()} pts · máximo aplicable: {maxPuntos.toLocaleString()} pts (50% del subtotal)
                         </p>
                         <div className="flex items-center gap-2">
@@ -340,35 +340,35 @@ export default function ReviewStep() {
                     </div>
                 )}
 
-                <div className="border-t pt-4 space-y-2">
-                    <div className="flex justify-between text-gray-600">
+                <div className="space-y-2 border-t border-sand pt-4">
+                    <div className="flex justify-between text-muted-foreground">
                         <span>Subtotal</span>
                         <span>${displaySubtotal.toLocaleString()}</span>
                     </div>
                     {displayDiscount > 0 && (
-                        <div className="flex justify-between text-green-600">
+                        <div className="flex justify-between text-sage">
                             <span>Descuento ({discount?.codigo})</span>
                             <span>-${displayDiscount.toLocaleString()}</span>
                         </div>
                     )}
                     {puntosUsados > 0 && (
-                        <div className="flex justify-between text-green-600">
+                        <div className="flex justify-between text-sage">
                             <span>Puntos usados</span>
                             <span>-${puntosUsados.toLocaleString()}</span>
                         </div>
                     )}
-                    <div className="flex justify-between text-gray-600">
+                    <div className="flex justify-between text-muted-foreground">
                         <span>Envío</span>
                         <span>{calculatingShipping ? '...' : envioGratis ? 'Gratis' : `$${displayShipping.toLocaleString()}`}</span>
                     </div>
-                    <div className="flex justify-between font-bold text-xl border-t pt-2">
+                    <div className="flex justify-between border-t border-sand pt-2 font-heading text-xl font-semibold text-wine">
                         <span>Total</span>
                         <span>{calculatingShipping ? '...' : `$${Math.max(0, displayTotal).toLocaleString()}`}</span>
                     </div>
                 </div>
 
                 {error && (
-                    <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+                    <div className="rounded-xl border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive">
                         {error}
                     </div>
                 )}
@@ -380,7 +380,6 @@ export default function ReviewStep() {
                     <Button
                         onClick={handleConfirm}
                         disabled={isSubmitting || calculatingShipping}
-                        className="bg-rose-600 hover:bg-rose-700"
                     >
                         {isSubmitting
                             ? paymentMethod === 'TARJETA'

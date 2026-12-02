@@ -23,11 +23,11 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
     if (!user) return null;
 
     return (
-        <div className="max-w-6xl mx-auto px-4 sm:px-8 md:px-16 lg:px-24 xl:px-28 2xl:px-32 py-8">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-12 md:px-16 lg:px-24 xl:px-28 2xl:px-32">
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
                 <aside className="md:col-span-1">
                     <nav className="space-y-1">
-                        <p className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">
+                        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-gold-dark">
                             Mi cuenta
                         </p>
                         {NAV_ITEMS.map((item) => {
@@ -37,7 +37,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
                                 <Link
                                     key={item.href}
                                     href={item.href}
-                                    className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${isActive ? 'bg-rose-50 text-rose-600 font-medium' : 'text-gray-600 hover:bg-gray-100'}`}
+                                    className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors ${isActive ? 'bg-blush/50 text-wine font-medium' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
                                 >
                                     <Icon className="w-4 h-4" />
                                     {item.label}

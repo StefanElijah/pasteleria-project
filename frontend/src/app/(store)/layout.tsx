@@ -8,13 +8,13 @@ export default function StoreLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
+    <div className="flex min-h-screen flex-col">
       <Header />
       <Navbar />
-      <main className="min-h-screen">
+      <main className="flex-1">
         {children}
       </main>
       <Footer />
-    </>
+    </div>
   );
 }

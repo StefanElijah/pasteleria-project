@@ -3,6 +3,7 @@ import { useCartStore } from '@/store/cartStore';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Trash2, Minus, Plus, Tag, X } from 'lucide-react';
 import { useState } from 'react';
 
@@ -19,8 +20,9 @@ export default function CartPage() {
         try {
             await applyDiscount(couponCode.trim().toUpperCase());
             setCouponCode('');
-        } catch (err: any) {
-            setCouponError(err.response?.data?.message || 'Cupón no válido');
+        } catch (err: unknown) {
+            const apiMessage = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+            setCouponError(apiMessage || 'Cupón no válido');
         } finally {
             setApplying(false);
         }
@@ -28,9 +30,10 @@ export default function CartPage() {
 
     if (items.length === 0) {
         return (
-            <div className="container mx-auto px-4 sm:px-8 md:px-16 lg:px-24 xl:px-28 2xl:px-32 py-8 text-center">
-                <h1 className="text-2xl font-bold mb-4">Tu carrito está vacío</h1>
-                <Link href="/">
+            <div className="container mx-auto px-4 sm:px-8 md:px-16 lg:px-24 xl:px-28 2xl:px-32 py-16 text-center">
+                <h1 className="text-3xl font-semibold text-chocolate">Tu carrito está vacío</h1>
+                <p className="mt-3 text-muted-foreground">Aún no has agregado ninguna delicia.</p>
+                <Link href="/" className="mt-6 inline-block">
                     <Button>Ir a comprar</Button>
                 </Link>
             </div>
@@ -38,98 +41,110 @@ export default function CartPage() {
     }
 
     return (
-        <div className="container mx-auto px-4 sm:px-8 md:px-16 lg:px-24 xl:px-28 2xl:px-32 py-8 max-w-4xl">
-            <h1 className="text-2xl font-bold mb-6">Mi Carrito</h1>
+        <div className="container mx-auto max-w-5xl px-4 py-8 sm:px-8 sm:py-12 md:px-16 lg:px-24 xl:px-28 2xl:px-32">
+            <div className="mb-8">
+                <p className="font-accent text-2xl text-gold-dark">Tu selección</p>
+                <h1 className="mt-1 text-3xl font-semibold text-chocolate sm:text-4xl">Mi Carrito</h1>
+                <span className="mt-4 block h-px w-16 bg-gold/70" />
+            </div>
             <div className="space-y-4">
                 {items.map((item) => (
-                    <div key={item.productId} className="flex items-center gap-4 border-b pb-4">
-                        <div className="relative w-20 h-20 bg-gray-100 rounded">
-                            {item.image && <Image src={item.image} alt={item.name} fill className="object-cover" />}
+                    <div key={item.productId} className="flex flex-col gap-4 rounded-2xl border border-sand/70 bg-warm-white p-4 sm:flex-row sm:items-center">
+                        <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-muted">
+                            {item.image && <Image src={item.image} alt={item.name} fill className="object-cover" sizes="80px" />}
                         </div>
                         <div className="flex-1">
-                            <h3 className="font-semibold">{item.name}</h3>
-                            <p className="text-gray-600">${item.price.toLocaleString()}</p>
+                            <h3 className="font-heading text-lg font-medium text-chocolate">{item.name}</h3>
+                            <p className="text-sm text-muted-foreground">${item.price.toLocaleString()}</p>
                         </div>
                         <div className="flex items-center gap-2">
-                            <button onClick={() => updateQuantity(item.productId, item.quantity - 1)} disabled={item.quantity <= 1}>
-                                <Minus className="w-4 h-4" />
-                            </button>
-                            <span className="w-8 text-center">{item.quantity}</span>
-                            <button onClick={() => updateQuantity(item.productId, item.quantity + 1)}>
-                                <Plus className="w-4 h-4" />
-                            </button>
+                            <Button size="icon" variant="outline" className="h-7 w-7 border-sand" onClick={() => updateQuantity(item.productId, item.quantity - 1)} disabled={item.quantity <= 1} aria-label="Disminuir">
+                                <Minus className="w-3 h-3" />
+                            </Button>
+                            <span className="w-8 text-center text-sm">{item.quantity}</span>
+                            <Button size="icon" variant="outline" className="h-7 w-7 border-sand" onClick={() => updateQuantity(item.productId, item.quantity + 1)} aria-label="Aumentar">
+                                <Plus className="w-3 h-3" />
+                            </Button>
                         </div>
-                        <p className="w-24 text-right font-semibold">${(item.price * item.quantity).toLocaleString()}</p>
-                        <button onClick={() => removeItem(item.productId)} className="text-red-500">
+                        <p className="w-24 text-right font-heading text-lg font-semibold text-wine">${(item.price * item.quantity).toLocaleString()}</p>
+                        <button onClick={() => removeItem(item.productId)} className="self-start text-muted-foreground transition-colors hover:text-destructive sm:self-center" aria-label="Eliminar">
                             <Trash2 className="w-5 h-5" />
                         </button>
                     </div>
                 ))}
             </div>
 
-            <div className="mt-4 max-w-md">
-                <div className="flex gap-2">
-                    <div className="relative flex-1">
-                        <input
-                            type="text"
-                            value={couponCode}
-                            onChange={(e) => { setCouponCode(e.target.value); setCouponError(''); }}
-                            placeholder="Código de cupón"
-                            disabled={!!discount}
-                            className="w-full border rounded-md px-3 py-2 text-sm pr-8"
-                        />
-                        {couponCode && (
-                            <button
-                                onClick={() => setCouponCode('')}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                            >
-                                <X className="w-4 h-4" />
-                            </button>
+            <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
+                <div className="rounded-2xl border border-sand/70 bg-warm-white p-4">
+                    <p className="text-sm font-semibold text-chocolate">¿Tienes un cupón de descuento?</p>
+                    <div className="mt-3 flex gap-2">
+                        <div className="relative flex-1">
+                            <Input
+                                type="text"
+                                value={couponCode}
+                                onChange={(e) => { setCouponCode(e.target.value); setCouponError(''); }}
+                                placeholder="Código de cupón"
+                                disabled={!!discount}
+                                className="pr-8"
+                            />
+                            {couponCode && (
+                                <button
+                                    onClick={() => setCouponCode('')}
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                                >
+                                    <X className="w-4 h-4" />
+                                </button>
+                            )}
+                        </div>
+                        {discount ? (
+                            <Button variant="outline" onClick={removeDiscount} className="text-destructive hover:text-destructive">
+                                Quitar
+                            </Button>
+                        ) : (
+                            <Button variant="outline" onClick={handleApplyDiscount} disabled={applying || !couponCode.trim()}>
+                                {applying ? '...' : 'Aplicar'}
+                            </Button>
                         )}
                     </div>
-                    {discount ? (
-                        <Button variant="outline" onClick={removeDiscount} className="text-red-500">
-                            Quitar
-                        </Button>
-                    ) : (
-                        <Button variant="outline" onClick={handleApplyDiscount} disabled={applying || !couponCode.trim()}>
-                            {applying ? '...' : 'Aplicar'}
-                        </Button>
+                    {couponError && <p className="mt-1 text-xs text-destructive">{couponError}</p>}
+                    {discount && (
+                        <div className="mt-3 flex items-center gap-2 rounded-lg border border-sage/30 bg-sage/10 px-3 py-2 text-sm text-sage">
+                            <Tag className="w-4 h-4" />
+                            <span className="font-medium">{discount.codigo}</span>
+                            <span>- {discount.tipo === 'PORCENTAJE' ? `${discount.valor}%` : `$${discount.valor.toLocaleString()}`}</span>
+                        </div>
                     )}
                 </div>
-                {couponError && <p className="text-red-500 text-xs mt-1">{couponError}</p>}
-                {discount && (
-                    <div className="flex items-center gap-2 bg-green-50 border border-green-200 rounded-md px-3 py-2 text-sm text-green-700 mt-2">
-                        <Tag className="w-4 h-4" />
-                        <span className="font-medium">{discount.codigo}</span>
-                        <span>- {discount.tipo === 'PORCENTAJE' ? `${discount.valor}%` : `$${discount.valor.toLocaleString()}`}</span>
-                    </div>
-                )}
-            </div>
 
-            <div className="mt-6 border-t pt-4 max-w-md">
-                <div className="flex justify-between text-gray-600">
-                    <span>Subtotal:</span>
-                    <span>${(subtotal || total).toLocaleString()}</span>
-                </div>
-                {discount && (
-                    <div className="flex justify-between text-green-600">
-                        <span>Descuento:</span>
-                        <span>-${discount.amount.toLocaleString()}</span>
+                <div className="rounded-2xl border border-gold/30 bg-warm-white p-5 shadow-[0_6px_20px_rgb(58_42_36/0.05)]">
+                    <h2 className="font-heading text-xl font-semibold text-chocolate">Resumen</h2>
+                    <div className="mt-4 space-y-2 text-sm">
+                        <div className="flex justify-between text-muted-foreground">
+                            <span>Subtotal:</span>
+                            <span>${(subtotal || total).toLocaleString()}</span>
+                        </div>
+                        {discount && (
+                            <div className="flex justify-between text-sage">
+                                <span>Descuento:</span>
+                                <span>-${discount.amount.toLocaleString()}</span>
+                            </div>
+                        )}
+                        <div className="flex justify-between border-t border-sand pt-3 font-heading text-xl font-semibold text-wine">
+                            <span>Total:</span>
+                            <span>${total.toLocaleString()}</span>
+                        </div>
                     </div>
-                )}
-                <div className="flex justify-between text-xl font-bold mt-2">
-                    <span>Total:</span>
-                    <span>${total.toLocaleString()}</span>
-                </div>
-                <div className="flex gap-4 mt-6">
-                    <Link href="/">
-                        <Button variant="outline">Seguir comprando</Button>
-                    </Link>
-                    <Button onClick={clearCart} variant="destructive">Vaciar carrito</Button>
-                    <Link href="/checkout">
-                        <Button>Proceder al pago</Button>
-                    </Link>
+                    <div className="mt-5 flex flex-col gap-2">
+                        <Link href="/checkout">
+                            <Button className="w-full">Proceder al pago</Button>
+                        </Link>
+                        <Link href="/">
+                            <Button variant="outline" className="w-full">Seguir comprando</Button>
+                        </Link>
+                        <Button onClick={clearCart} variant="ghost" className="w-full text-destructive hover:text-destructive">
+                            Vaciar carrito
+                        </Button>
+                    </div>
                 </div>
             </div>
         </div>

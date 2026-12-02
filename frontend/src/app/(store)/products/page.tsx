@@ -19,7 +19,7 @@ export default function ProductsPage() {
     if (loading) {
         return (
             <div className="container mx-auto px-4 py-10 flex justify-center items-center min-h-[50vh]">
-                <div className="text-rose-600 text-lg font-medium animate-pulse">
+                <div className="animate-pulse font-accent text-2xl text-wine">
                     Cargando nuestro catálogo...
                 </div>
             </div>
@@ -27,18 +27,22 @@ export default function ProductsPage() {
     }
 
     return (
-        <div className="container mx-auto px-4 sm:px-8 md:px-16 lg:px-24 xl:px-28 2xl:px-32 py-8">
+        <div className="container mx-auto px-4 sm:px-8 md:px-16 lg:px-24 xl:px-28 2xl:px-32 py-8 sm:py-12">
             <BreadcrumbNav />
 
-            <div className="mb-8 text-center">
-                <h1 className="text-3xl font-bold text-gray-900">Todos nuestros productos</h1>
-                <p className="text-gray-600 mt-2">
+            <div className="mx-auto mb-10 max-w-2xl text-center">
+                <p className="font-accent text-2xl text-gold-dark">Nuestra vitrina</p>
+                <h1 className="mt-1 text-3xl font-semibold text-chocolate sm:text-4xl">Todos nuestros productos</h1>
+                <div className="store-rule mt-4 flex items-center justify-center gap-3">
+                    <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
+                </div>
+                <p className="mt-4 text-sm text-muted-foreground sm:text-base">
                     Explora nuestra selección completa de pastelería artesanal.
                 </p>
             </div>
 
             {products.length === 0 ? (
-                <div className="text-center py-10 text-gray-500">
+                <div className="py-10 text-center text-muted-foreground">
                     No se encontraron productos en este momento.
                 </div>
             ) : (

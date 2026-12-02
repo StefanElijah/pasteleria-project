@@ -147,7 +147,7 @@ export default function AddressesPage() {
     return (
         <div>
             <div className="flex justify-between items-center mb-6">
-                <h2 className="text-xl font-bold">Mis direcciones</h2>
+                <h2 className="text-xl font-semibold text-chocolate">Mis direcciones</h2>
                 <Button onClick={() => { resetForm(); setShowForm(true); }}>Agregar dirección</Button>
             </div>
 
@@ -212,7 +212,7 @@ export default function AddressesPage() {
                             </div>
                             <div className="flex justify-end gap-2">
                                 <Button type="button" variant="outline" onClick={resetForm}>Cancelar</Button>
-                                <Button type="submit" disabled={saving} className="bg-rose-600 hover:bg-rose-700">
+                                <Button type="submit" disabled={saving} className="bg-primary hover:bg-primary/90">
                                     {saving ? 'Guardando...' : editingId ? 'Guardar cambios' : 'Agregar'}
                                 </Button>
                             </div>
@@ -225,8 +225,8 @@ export default function AddressesPage() {
                 <p className="text-muted-foreground">Cargando...</p>
             ) : addresses.length === 0 ? (
                 <div className="text-center py-12">
-                    <MapPin className="w-14 h-14 mx-auto text-gray-300 mb-3" />
-                    <p className="text-gray-500">No tienes direcciones guardadas.</p>
+                    <MapPin className="w-14 h-14 mx-auto text-muted-foreground/40 mb-3" />
+                    <p className="text-muted-foreground">No tienes direcciones guardadas.</p>
                 </div>
             ) : (
                 <div className="space-y-3">
@@ -237,14 +237,14 @@ export default function AddressesPage() {
                                     <p className="font-medium">
                                         {dir.calle} {dir.numero}
                                         {dir.isDefault && (
-                                            <span className="ml-2 text-xs bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full">Predeterminada</span>
+                                            <span className="ml-2 text-xs bg-blush text-wine/70 px-2 py-0.5 rounded-full">Predeterminada</span>
                                         )}
                                     </p>
-                                    <p className="text-gray-500">
+                                    <p className="text-muted-foreground">
                                         {[(dir as any).ciudad?.nombre, dir.comuna?.nombre, (dir.comuna as any)?.region?.nombre]
                                             .filter(Boolean).join(', ')}
                                     </p>
-                                    <p className="text-gray-400 text-xs capitalize">{dir.tipoVivienda?.toLowerCase()}</p>
+                                    <p className="text-muted-foreground/70 text-xs capitalize">{dir.tipoVivienda?.toLowerCase()}</p>
                                 </div>
                                 <div className="flex gap-1 shrink-0">
                                     {!dir.isDefault && (
@@ -256,7 +256,7 @@ export default function AddressesPage() {
                                         <Pencil className="w-4 h-4" />
                                     </Button>
                                     <Button variant="ghost" size="sm" title="Eliminar" onClick={() => handleDelete(dir.id)}>
-                                        <Trash2 className="w-4 h-4 text-red-500" />
+                                        <Trash2 className="w-4 h-4 text-destructive" />
                                     </Button>
                                 </div>
                             </CardContent>

@@ -25,17 +25,23 @@ function BuscarContent() {
     }, [q]);
 
     return (
-        <div className="container mx-auto px-4 sm:px-8 md:px-16 lg:px-24 xl:px-28 2xl:px-32 py-8">
-            <h1 className="text-2xl font-bold mb-2 text-center">
-                {q ? `Resultados para "${q}"` : 'Buscar productos'}
-            </h1>
+        <div className="container mx-auto px-4 sm:px-8 md:px-16 lg:px-24 xl:px-28 2xl:px-32 py-8 sm:py-12">
+            <div className="mx-auto mb-10 max-w-2xl text-center">
+                <p className="font-accent text-2xl text-gold-dark">Encuentra tu favorito</p>
+                <h1 className="mt-1 text-3xl font-semibold text-chocolate sm:text-4xl">
+                    {q ? `Resultados para "${q}"` : 'Buscar productos'}
+                </h1>
+                <div className="store-rule mt-4 flex items-center justify-center gap-3">
+                    <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
+                </div>
+            </div>
             {loading ? (
-                <p className="text-gray-500 mt-4">Buscando...</p>
+                <p className="mt-4 text-center font-accent text-xl text-wine">Buscando...</p>
             ) : q && products.length === 0 ? (
-                <p className="text-gray-500 mt-4">No se encontraron productos para "{q}".</p>
+                <p className="mt-4 text-center text-muted-foreground">No se encontraron productos para "{q}".</p>
             ) : products.length > 0 ? (
                 <>
-                    <p className="text-gray-500 mb-6">{products.length} producto{products.length !== 1 ? 's' : ''} encontrado{products.length !== 1 ? 's' : ''}</p>
+                    <p className="mb-6 text-center text-sm text-muted-foreground">{products.length} producto{products.length !== 1 ? 's' : ''} encontrado{products.length !== 1 ? 's' : ''}</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-3 sm:gap-4">
                         {products.map((product) => (
                             <ProductCard key={product.id} product={product} />
@@ -49,7 +55,7 @@ function BuscarContent() {
 
 export default function BuscarPage() {
     return (
-        <Suspense fallback={<div className="container mx-auto px-4 sm:px-8 md:px-16 lg:px-24 xl:px-28 2xl:px-32 py-8"><p className="text-gray-500">Cargando...</p></div>}>
+        <Suspense fallback={<div className="container mx-auto px-4 py-8 sm:px-8 md:px-16 lg:px-24 xl:px-28 2xl:px-32"><p className="text-muted-foreground">Cargando...</p></div>}>
             <BuscarContent />
         </Suspense>
     );

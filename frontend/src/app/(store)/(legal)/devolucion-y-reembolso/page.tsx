@@ -3,7 +3,7 @@ import { CONTACT_INFO } from '@/lib/contact';
 export default function DevolucionReembolsoPage() {
     return (
         <>
-            <h1 className="text-3xl font-bold mb-6 text-center">Política de Devolución y Reembolso</h1>
+            <h1 className="mb-6 text-center text-3xl font-semibold text-chocolate">Política de Devolución y Reembolso</h1>
             <div className="prose prose-sm sm:prose lg:prose-lg max-w-none">
                 <p><strong>Última actualización:</strong> 02/11/2026</p>
 
@@ -71,8 +71,8 @@ export default function DevolucionReembolsoPage() {
                     <strong>Horario de atención:</strong> Lunes a Viernes 9:00 - 18:00 hrs<br />
                     <strong>Dirección:</strong> {CONTACT_INFO.address}</p>
 
-                <div className="bg-blue-50 border-l-4 border-blue-500 p-4 my-4">
-                    <p className="text-blue-700"><strong>Nota importante:</strong> Por la naturaleza perecedera de nuestros productos y normas de inocuidad alimentaria, los productos devueltos NO pueden ser reutilizados ni puestos nuevamente en venta. Todas las devoluciones aprobadas resultan en la destrucción segura del producto.</p>
+                <div className="my-4 rounded-2xl border-l-4 border-gold bg-blush/35 p-4">
+                    <p className="text-muted-foreground"><strong className="text-chocolate">Nota importante:</strong> Por la naturaleza perecedera de nuestros productos y normas de inocuidad alimentaria, los productos devueltos NO pueden ser reutilizados ni puestos nuevamente en venta. Todas las devoluciones aprobadas resultan en la destrucción segura del producto.</p>
                 </div>
             </div>
         </>

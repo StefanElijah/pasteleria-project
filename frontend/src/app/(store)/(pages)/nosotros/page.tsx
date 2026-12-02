@@ -7,15 +7,21 @@ export const metadata = {
 
 export default function NosotrosPage() {
     return (
-        <div className="container mx-auto py-12 px-4 sm:px-8 md:px-16 lg:px-24 xl:px-28 2xl:px-32 max-w-4xl">
-            <h1 className="text-4xl font-bold text-center mb-8 text-rose-600">Quiénes Somos</h1>
-            <div className="space-y-6 text-gray-700 leading-relaxed">
-                <p className="text-lg font-semibold">
-                    En <strong>Pastelería Mil Sabores</strong>, somos una empresa familiar dedicada a la creación de deliciosos productos de
+        <div className="container mx-auto max-w-4xl px-4 py-12 sm:px-8 md:px-16 lg:px-24 xl:px-28 2xl:px-32 sm:py-16">
+            <div className="mx-auto mb-12 max-w-2xl text-center">
+                <p className="font-accent text-2xl text-gold-dark">Nuestra historia</p>
+                <h1 className="mt-1 text-4xl font-semibold text-chocolate sm:text-5xl">Quiénes Somos</h1>
+                <div className="store-rule mt-5 flex items-center justify-center gap-3">
+                    <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
+                </div>
+            </div>
+            <div className="space-y-6 leading-relaxed text-muted-foreground">
+                <p className="text-lg font-medium text-chocolate">
+                    En <strong className="text-wine">Pastelería Mil Sabores</strong>, somos una empresa familiar dedicada a la creación de deliciosos productos de
                     pastelería y repostería artesanal.
                 </p>
                 <p>
-                    Fundada en <strong>1995</strong>, nuestra misión es endulzar los momentos especiales de nuestros clientes con sabores
+                    Fundada en <strong className="text-chocolate">1995</strong>, nuestra misión es endulzar los momentos especiales de nuestros clientes con sabores
                     auténticos y recetas tradicionales. Nuestro equipo está compuesto por pasteleros apasionados que utilizan
                     ingredientes de la más alta calidad para garantizar que cada bocado sea una experiencia inolvidable.
                 </p>
@@ -28,27 +34,33 @@ export default function NosotrosPage() {
                     excepcional. Ya sea que estés buscando un pastel para tu boda, cupcakes para una fiesta de cumpleaños o
                     simplemente un dulce capricho, estamos aquí para ayudarte a hacer que cada ocasión sea especial.
                 </p>
-                <p className="font-bold italic">
+                <p className="border-l-2 border-gold/60 pl-4 font-heading text-lg italic text-wine">
                     Gracias por elegirnos para ser parte de tus momentos más dulces. ¡Esperamos endulzar tu día con nuestros productos!
                 </p>
             </div>
 
             {/* Valores */}
-            <div className="grid md:grid-cols-3 gap-8 mt-12">
-                <div className="text-center p-6 bg-gray-50 rounded-lg shadow-sm">
-                    <Heart className="w-12 h-12 text-rose-500 mx-auto mb-3" />
-                    <h3 className="text-xl font-semibold mb-2">Pasión por lo Artesanal</h3>
-                    <p className="text-gray-600">Cada producto es elaborado con dedicación y amor</p>
+            <div className="mt-14 grid gap-5 md:grid-cols-3">
+                <div className="rounded-2xl border border-sand/70 bg-warm-white p-6 text-center shadow-[0_2px_12px_rgb(58_42_36/0.04)]">
+                    <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blush/50">
+                        <Heart className="h-6 w-6 text-wine" />
+                    </div>
+                    <h3 className="mb-2 text-xl font-semibold text-chocolate">Pasión por lo Artesanal</h3>
+                    <p className="text-sm text-muted-foreground">Cada producto es elaborado con dedicación y amor</p>
                 </div>
-                <div className="text-center p-6 bg-gray-50 rounded-lg shadow-sm">
-                    <Star className="w-12 h-12 text-yellow-500 mx-auto mb-3" />
-                    <h3 className="text-xl font-semibold mb-2">Calidad Premium</h3>
-                    <p className="text-gray-600">Ingredientes seleccionados para el mejor sabor</p>
+                <div className="rounded-2xl border border-sand/70 bg-warm-white p-6 text-center shadow-[0_2px_12px_rgb(58_42_36/0.04)]">
+                    <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-gold/15">
+                        <Star className="h-6 w-6 text-gold-dark" />
+                    </div>
+                    <h3 className="mb-2 text-xl font-semibold text-chocolate">Calidad Premium</h3>
+                    <p className="text-sm text-muted-foreground">Ingredientes seleccionados para el mejor sabor</p>
                 </div>
-                <div className="text-center p-6 bg-gray-50 rounded-lg shadow-sm">
-                    <Truck className="w-12 h-12 text-blue-500 mx-auto mb-3" />
-                    <h3 className="text-xl font-semibold mb-2">Entrega en Todo Chile</h3>
-                    <p className="text-gray-600">Llevamos la dulzura a cada rincón del país</p>
+                <div className="rounded-2xl border border-sand/70 bg-warm-white p-6 text-center shadow-[0_2px_12px_rgb(58_42_36/0.04)]">
+                    <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-sage/15">
+                        <Truck className="h-6 w-6 text-sage" />
+                    </div>
+                    <h3 className="mb-2 text-xl font-semibold text-chocolate">Entrega en Todo Chile</h3>
+                    <p className="text-sm text-muted-foreground">Llevamos la dulzura a cada rincón del país</p>
                 </div>
             </div>
         </div>

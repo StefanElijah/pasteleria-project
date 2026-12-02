@@ -36,22 +36,28 @@ export default function CategoriaPage() {
     }, [slug, setLastLabel, clearAll]);
 
     if (loading) {
-        return <div className="text-center py-10">Cargando productos...</div>;
+        return <div className="py-16 text-center font-accent text-2xl text-wine">Cargando productos...</div>;
     }
 
     if (error || !category) {
-        return <div className="text-center py-10 text-red-600">{error || 'Categoría no disponible'}</div>;
+        return <div className="py-16 text-center text-destructive">{error || 'Categoría no disponible'}</div>;
     }
 
     return (
-        <div className="container mx-auto px-4 sm:px-8 md:px-16 lg:px-24 xl:px-28 2xl:px-32 py-8">
+        <div className="container mx-auto px-4 sm:px-8 md:px-16 lg:px-24 xl:px-28 2xl:px-32 py-8 sm:py-12">
             <BreadcrumbNav />
-            <h1 className="text-3xl font-bold mb-2 text-center">{category.nombre}</h1>
-            <p className="text-gray-600 mb-6 text-center">
-                {products.length} producto{products.length !== 1 ? 's' : ''} encontrado{products.length !== 1 ? 's' : ''}
-            </p>
+            <div className="mx-auto mb-10 max-w-2xl text-center">
+                <p className="font-accent text-2xl text-gold-dark">Nuestra selección</p>
+                <h1 className="mt-1 text-3xl font-semibold text-chocolate sm:text-4xl">{category.nombre}</h1>
+                <div className="store-rule mt-4 flex items-center justify-center gap-3">
+                    <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
+                </div>
+                <p className="mt-4 text-sm text-muted-foreground">
+                    {products.length} producto{products.length !== 1 ? 's' : ''} encontrado{products.length !== 1 ? 's' : ''}
+                </p>
+            </div>
             {products.length === 0 ? (
-                <p className="text-center text-gray-500 py-10">No hay productos en esta categoría.</p>
+                <p className="py-10 text-center text-muted-foreground">No hay productos en esta categoría.</p>
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-3 sm:gap-4">
                     {products.map((product) => (

@@ -141,7 +141,7 @@ function CheckoutSuccessContent() {
             <div className="text-center py-12">
                 <AlertCircle className="w-16 h-16 mx-auto text-amber-500 mb-4" />
                 <h1 className="text-2xl font-bold mb-2">No pudimos confirmar el pago</h1>
-                <p className="text-gray-500 mb-6">No se recibió el identificador del pago.</p>
+                <p className="text-muted-foreground mb-6">No se recibió el identificador del pago.</p>
                 <Button variant="outline" onClick={() => router.push('/')}>
                     Seguir comprando
                 </Button>
@@ -152,9 +152,9 @@ function CheckoutSuccessContent() {
     if (loading) {
         return (
             <div className="text-center py-16">
-                <Loader2 className="w-10 h-10 mx-auto mb-4 animate-spin text-rose-600" />
+                <Loader2 className="w-10 h-10 mx-auto mb-4 animate-spin text-wine" />
                 <h1 className="text-xl font-bold mb-2">Verificando tu pago</h1>
-                <p className="text-gray-500">Esto toma solo un momento...</p>
+                <p className="text-muted-foreground">Esto toma solo un momento...</p>
             </div>
         );
     }
@@ -164,7 +164,7 @@ function CheckoutSuccessContent() {
             <div className="text-center py-12">
                 <AlertCircle className="w-16 h-16 mx-auto text-amber-500 mb-4" />
                 <h1 className="text-2xl font-bold mb-2">No pudimos confirmar el pago</h1>
-                <p className="text-gray-500 mb-6">{error || 'Intenta nuevamente desde tus pedidos.'}</p>
+                <p className="text-muted-foreground mb-6">{error || 'Intenta nuevamente desde tus pedidos.'}</p>
                 <div className="flex gap-3 justify-center flex-wrap">
                     <Button variant="outline" onClick={() => router.push('/')}>
                         Seguir comprando
@@ -184,11 +184,11 @@ function CheckoutSuccessContent() {
             <div className="text-center py-12">
                 <Package className="w-16 h-16 mx-auto text-amber-500 mb-4" />
                 <h1 className="text-2xl font-bold mb-2">Pago en proceso</h1>
-                <p className="text-gray-500 mb-2">
+                <p className="text-muted-foreground mb-2">
                     Tu pedido <strong>{order.numeroPedido}</strong> está registrado, pero el pago
                     aún no aparece como confirmado.
                 </p>
-                <p className="text-sm text-gray-500 mb-6">
+                <p className="text-sm text-muted-foreground mb-6">
                     Si ya pagaste, espera unos segundos y actualiza el estado.
                 </p>
                 <div className="flex gap-3 justify-center flex-wrap">
@@ -207,30 +207,30 @@ function CheckoutSuccessContent() {
 
     return (
         <div className="text-center py-8">
-            <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                <CheckCircle className="w-10 h-10 text-green-600" />
+            <div className="w-20 h-20 bg-sage/15 rounded-full flex items-center justify-center mx-auto mb-6">
+                <CheckCircle className="w-10 h-10 text-sage" />
             </div>
             <h1 className="text-2xl font-bold mb-2">Pago confirmado</h1>
-            <p className="text-gray-500 mb-4">
+            <p className="text-muted-foreground mb-4">
                 Tu pedido <strong>{order.numeroPedido}</strong> fue pagado exitosamente.
             </p>
 
-            <div className="bg-gray-50 border rounded-lg p-4 max-w-md mx-auto text-left mb-6">
+            <div className="bg-warm-white border border-sand/70 rounded-lg p-4 max-w-md mx-auto text-left mb-6">
                 <div className="flex justify-between text-sm mb-2">
-                    <span className="text-gray-600">Total pagado</span>
+                    <span className="text-muted-foreground">Total pagado</span>
                     <span className="font-semibold">
                         ${order.total.toLocaleString('es-CL')}
                     </span>
                 </div>
                 {order.pago?.metodoDetalle && (
                     <div className="flex justify-between text-sm mb-2">
-                        <span className="text-gray-600">Método</span>
+                        <span className="text-muted-foreground">Método</span>
                         <span className="font-medium">{order.pago.metodoDetalle}</span>
                     </div>
                 )}
                 {order.envio?.fechaEstimadaEntrega && (
                     <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Entrega estimada</span>
+                        <span className="text-muted-foreground">Entrega estimada</span>
                         <span className="font-medium">
                             {new Date(order.envio.fechaEstimadaEntrega).toLocaleDateString('es-CL', {
                                 weekday: 'long',
@@ -244,15 +244,15 @@ function CheckoutSuccessContent() {
             </div>
 
             {!user && trackingUrl && (
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 max-w-md mx-auto text-left">
-                    <p className="text-sm font-semibold text-blue-900 mb-2">
+                <div className="bg-blush/30 border border-wine/20 rounded-lg p-4 mb-6 max-w-md mx-auto text-left">
+                    <p className="text-sm font-semibold text-wine mb-2">
                         Guarda este enlace para ver tu pedido:
                     </p>
                     <div className="flex items-center gap-2">
                         <input
                             readOnly
                             value={trackingUrl}
-                            className="flex-1 text-xs px-2 py-1.5 border rounded bg-white"
+                            className="flex-1 text-xs px-2 py-1.5 border rounded bg-warm-white"
                         />
                         <Button size="sm" variant="outline" onClick={handleCopyLink}>
                             {copied ? (
@@ -262,7 +262,7 @@ function CheckoutSuccessContent() {
                             )}
                         </Button>
                     </div>
-                    <p className="text-xs text-blue-700 mt-2">
+                    <p className="text-xs text-muted-foreground mt-2">
                         También puedes crear tu cuenta con {order.emailDestinatario} para verlo en tu historial.
                     </p>
                 </div>
@@ -282,11 +282,11 @@ function CheckoutSuccessContent() {
             </div>
 
             {!user && (
-                <p className="text-sm text-gray-500 mt-6">
+                <p className="text-sm text-muted-foreground mt-6">
                     ¿Quieres guardar tus compras?{' '}
                     <Link
                         href={`/auth/register?email=${encodeURIComponent(order.emailDestinatario)}`}
-                        className="text-rose-600 font-medium hover:underline"
+                        className="text-wine font-medium hover:underline"
                     >
                         Crea tu cuenta
                     </Link>

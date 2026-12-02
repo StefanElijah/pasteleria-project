@@ -25,28 +25,28 @@ export default function CuponesPage() {
 
     return (
         <div>
-            <h2 className="text-xl font-bold mb-6">Mis cupones</h2>
+            <h2 className="mb-6 text-xl font-semibold text-chocolate">Mis cupones</h2>
             {cupones.length === 0 ? (
                 <div className="text-center py-12">
-                    <Ticket className="w-14 h-14 mx-auto text-gray-300 mb-3" />
-                    <p className="text-gray-500">No tienes cupones disponibles.</p>
+                    <Ticket className="w-14 h-14 mx-auto text-muted-foreground/40 mb-3" />
+                    <p className="text-muted-foreground">No tienes cupones disponibles.</p>
                 </div>
             ) : (
                 <div className="grid sm:grid-cols-2 gap-4">
                     {cupones.map((c) => (
-                        <Card key={c.id} className="border-rose-200">
+                        <Card key={c.id} className="border-gold/25">
                             <CardContent className="pt-6">
                                 <div className="flex items-center justify-between mb-2">
-                                    <span className="font-bold text-rose-600">{descripcion(c)}</span>
+                                    <span className="font-semibold text-wine">{descripcion(c)}</span>
                                     {!c.usuarioId && (
-                                        <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">Público</span>
+                                        <span className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-full">Público</span>
                                     )}
                                 </div>
-                                <p className="text-sm text-gray-600 mb-1">{c.nombre}</p>
+                                <p className="text-sm text-muted-foreground mb-1">{c.nombre}</p>
                                 {c.codigo && (
-                                    <p className="font-mono text-sm bg-gray-50 border rounded px-2 py-1 inline-block">{c.codigo}</p>
+                                    <p className="font-mono text-sm bg-muted/60 rounded-lg border border-sand px-2 py-1 inline-block">{c.codigo}</p>
                                 )}
-                                <div className="text-xs text-gray-500 mt-2 space-y-0.5">
+                                <div className="text-xs text-muted-foreground mt-2 space-y-0.5">
                                     {c.valorMinimoPedido ? <p>Pedido mínimo: ${c.valorMinimoPedido.toLocaleString()}</p> : null}
                                     {c.fechaFin ? <p>Válido hasta {new Date(c.fechaFin).toLocaleDateString('es-CL')}</p> : null}
                                 </div>

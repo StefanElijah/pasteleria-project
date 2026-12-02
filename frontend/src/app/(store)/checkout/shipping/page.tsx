@@ -257,57 +257,58 @@ export default function ShippingStep() {
 
     return (
         <div>
-            <h2 className="text-xl font-bold mb-6">Información de envío</h2>
+            <p className="font-accent text-2xl text-gold-dark">Paso 2</p>
+            <h2 className="mb-6 mt-1 text-2xl font-semibold text-chocolate">Información de envío</h2>
 
-            <div className="space-y-4">
+            <div className="space-y-4 rounded-2xl border border-sand/70 bg-warm-white p-5 sm:p-6">
                 <div className="grid grid-cols-2 gap-4">
                     <div>
-                        <label className="block text-sm font-medium mb-1">Nombre destinatario *</label>
+                        <label className="mb-1 block text-sm font-medium text-foreground">Nombre destinatario *</label>
                         <Input
                             value={form.primerNombreDestinatario}
                             onChange={(e) => setForm({ ...form, primerNombreDestinatario: e.target.value })}
                             onBlur={(e) => setForm((prev) => ({ ...prev, primerNombreDestinatario: toTitleCase(e.target.value) }))}
                             placeholder="Nombre"
                         />
-                        {errors.primerNombreDestinatario && <p className="text-red-500 text-xs mt-1">{errors.primerNombreDestinatario}</p>}
+                        {errors.primerNombreDestinatario && <p className="mt-1 text-xs text-destructive">{errors.primerNombreDestinatario}</p>}
                     </div>
                     <div>
-                        <label className="block text-sm font-medium mb-1">Apellido destinatario *</label>
+                        <label className="mb-1 block text-sm font-medium text-foreground">Apellido destinatario *</label>
                         <Input
                             value={form.primerApellidoDestinatario}
                             onChange={(e) => setForm({ ...form, primerApellidoDestinatario: e.target.value })}
                             onBlur={(e) => setForm((prev) => ({ ...prev, primerApellidoDestinatario: toTitleCase(e.target.value) }))}
                             placeholder="Apellido"
                         />
-                        {errors.primerApellidoDestinatario && <p className="text-red-500 text-xs mt-1">{errors.primerApellidoDestinatario}</p>}
+                        {errors.primerApellidoDestinatario && <p className="mt-1 text-xs text-destructive">{errors.primerApellidoDestinatario}</p>}
                     </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                     <div>
-                        <label className="block text-sm font-medium mb-1">Email *</label>
+                        <label className="mb-1 block text-sm font-medium text-foreground">Email *</label>
                         <Input
                             type="email"
                             value={form.emailDestinatario}
                             onChange={(e) => setForm({ ...form, emailDestinatario: e.target.value })}
                             placeholder="correo@ejemplo.com"
                         />
-                        {errors.emailDestinatario && <p className="text-red-500 text-xs mt-1">{errors.emailDestinatario}</p>}
+                        {errors.emailDestinatario && <p className="mt-1 text-xs text-destructive">{errors.emailDestinatario}</p>}
                     </div>
                     <div>
-                        <label className="block text-sm font-medium mb-1">Teléfono *</label>
+                        <label className="mb-1 block text-sm font-medium text-foreground">Teléfono *</label>
                         <Input
                             value={form.telefonoDestinatario}
                             onChange={(e) => setForm({ ...form, telefonoDestinatario: e.target.value })}
                             placeholder="+56 9..."
                         />
-                        {errors.telefonoDestinatario && <p className="text-red-500 text-xs mt-1">{errors.telefonoDestinatario}</p>}
+                        {errors.telefonoDestinatario && <p className="mt-1 text-xs text-destructive">{errors.telefonoDestinatario}</p>}
                     </div>
                 </div>
 
                 {user && savedAddresses.length > 0 && (
                     <div>
-                        <label className="block text-sm font-medium mb-1">Usar una dirección guardada</label>
+                        <label className="mb-1 block text-sm font-medium text-foreground">Usar una dirección guardada</label>
                         <Select
                             value={selectedAddressId || ''}
                             onValueChange={(id) => {
@@ -332,19 +333,19 @@ export default function ShippingStep() {
                 )}
 
                 <div>
-                    <label className="block text-sm font-medium mb-1">Calle *</label>
+                    <label className="mb-1 block text-sm font-medium text-foreground">Calle *</label>
                     <Input
                         value={form.calle}
                         onChange={(e) => setForm({ ...form, calle: e.target.value })}
                         onBlur={(e) => setForm((prev) => ({ ...prev, calle: toTitleCase(e.target.value) }))}
                         placeholder="Ej: Av. Providencia"
                     />
-                    {errors.calle && <p className="text-red-500 text-xs mt-1">{errors.calle}</p>}
+                    {errors.calle && <p className="mt-1 text-xs text-destructive">{errors.calle}</p>}
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                     <div>
-                        <label className="block text-sm font-medium mb-1">Región *</label>
+                        <label className="mb-1 block text-sm font-medium text-foreground">Región *</label>
                         <Select value={form.regionId || ''} onValueChange={handleRegionChange}>
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder="Selecciona una región" />
@@ -357,10 +358,10 @@ export default function ShippingStep() {
                                 ))}
                             </SelectContent>
                         </Select>
-                        {errors.regionId && <p className="text-red-500 text-xs mt-1">{errors.regionId}</p>}
+                        {errors.regionId && <p className="mt-1 text-xs text-destructive">{errors.regionId}</p>}
                     </div>
                     <div>
-                        <label className="block text-sm font-medium mb-1">Ciudad *</label>
+                        <label className="mb-1 block text-sm font-medium text-foreground">Ciudad *</label>
                         <Select value={form.ciudadId || ''} onValueChange={handleCiudadChange} disabled={!form.regionId}>
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder={form.regionId ? 'Selecciona una ciudad' : 'Elige una región'} />
@@ -373,13 +374,13 @@ export default function ShippingStep() {
                                 ))}
                             </SelectContent>
                         </Select>
-                        {errors.ciudadId && <p className="text-red-500 text-xs mt-1">{errors.ciudadId}</p>}
+                        {errors.ciudadId && <p className="mt-1 text-xs text-destructive">{errors.ciudadId}</p>}
                     </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                     <div>
-                        <label className="block text-sm font-medium mb-1">Comuna *</label>
+                        <label className="mb-1 block text-sm font-medium text-foreground">Comuna *</label>
                         <Select value={form.comunaId || ''} onValueChange={handleComunaChange} disabled={!form.ciudadId}>
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder={form.ciudadId ? 'Selecciona una comuna' : 'Elige una ciudad'} />
@@ -392,21 +393,21 @@ export default function ShippingStep() {
                                 ))}
                             </SelectContent>
                         </Select>
-                        {errors.comunaId && <p className="text-red-500 text-xs mt-1">{errors.comunaId}</p>}
+                        {errors.comunaId && <p className="mt-1 text-xs text-destructive">{errors.comunaId}</p>}
                     </div>
                     <div>
-                        <label className="block text-sm font-medium mb-1">Número *</label>
+                        <label className="mb-1 block text-sm font-medium text-foreground">Número *</label>
                         <Input
                             value={form.numero}
                             onChange={(e) => setForm({ ...form, numero: e.target.value })}
                             placeholder="Ej: 1234"
                         />
-                        {errors.numero && <p className="text-red-500 text-xs mt-1">{errors.numero}</p>}
+                        {errors.numero && <p className="mt-1 text-xs text-destructive">{errors.numero}</p>}
                     </div>
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium mb-1">Tipo de vivienda *</label>
+                    <label className="mb-1 block text-sm font-medium text-foreground">Tipo de vivienda *</label>
                     <Select
                         value={form.tipoVivienda || ''}
                         onValueChange={(v) => setForm({ ...form, tipoVivienda: v })}
@@ -422,7 +423,7 @@ export default function ShippingStep() {
                             ))}
                         </SelectContent>
                     </Select>
-                    {errors.tipoVivienda && <p className="text-red-500 text-xs mt-1">{errors.tipoVivienda}</p>}
+                    {errors.tipoVivienda && <p className="mt-1 text-xs text-destructive">{errors.tipoVivienda}</p>}
                 </div>
 
                 {user && (
@@ -431,7 +432,7 @@ export default function ShippingStep() {
                             type="checkbox"
                             checked={saveAddress}
                             onChange={(e) => setSaveAddress(e.target.checked)}
-                            className="h-4 w-4 rounded border-gray-300 text-rose-600"
+                            className="h-4 w-4 rounded border-input accent-wine"
                         />
                         Guardar esta información en mi perfil para futuras compras
                     </label>
@@ -445,7 +446,7 @@ export default function ShippingStep() {
                                 key={method.value}
                                 type="button"
                                 onClick={() => setLocalShippingMethod(method.value)}
-                                className={`border rounded-lg p-3 text-sm font-medium transition-colors ${localShippingMethod === method.value ? 'border-rose-600 bg-rose-50 text-rose-600' : 'border-gray-200 hover:border-gray-300'}`}
+                                className={`rounded-xl border p-3 text-sm font-medium transition-colors ${localShippingMethod === method.value ? 'border-wine bg-blush/40 text-wine' : 'border-border hover:border-gold/60 hover:bg-muted/50'}`}
                             >
                                 {method.label}
                             </button>

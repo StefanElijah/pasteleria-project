@@ -3,7 +3,7 @@ import { CONTACT_INFO } from '@/lib/contact';
 export default function TerminosCondicionesPage() {
     return (
         <>
-            <h1 className="text-3xl font-bold mb-6 text-center">Términos y Condiciones</h1>
+            <h1 className="mb-6 text-center text-3xl font-semibold text-chocolate">Términos y Condiciones</h1>
             <div className="prose prose-sm sm:prose lg:prose-lg max-w-none">
                 <p><strong>Última actualización:</strong> 02/11/2026</p>
 

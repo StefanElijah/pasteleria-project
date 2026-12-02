@@ -93,14 +93,14 @@ function ContactCard({
             href={href}
             target={external ? '_blank' : undefined}
             rel={external ? 'noopener noreferrer' : undefined}
-            className="group flex flex-col rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-rose-200 hover:shadow-md"
+            className="group flex flex-col rounded-2xl border border-sand/70 bg-warm-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-gold/25 hover:shadow-md"
         >
             <div className={`mb-4 flex h-12 w-12 items-center justify-center rounded-xl ${accent}`}>
                 <Icon className="h-6 w-6" />
             </div>
-            <p className="text-sm font-semibold text-gray-900">{title}</p>
-            <p className="mt-1 text-sm text-gray-600">{value}</p>
-            <p className="mt-3 text-xs font-medium text-gray-400 transition group-hover:text-rose-500">
+            <p className="text-sm font-semibold text-chocolate">{title}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{value}</p>
+            <p className="mt-3 text-xs font-medium text-muted-foreground/70 transition group-hover:text-gold-dark">
                 {hint}
             </p>
         </a>
@@ -188,27 +188,27 @@ export default function ContactoPage() {
     };
 
     return (
-        <div className="bg-gradient-to-b from-rose-50 via-white to-white">
+        <div className="bg-gradient-to-b from-blush/20 via-transparent to-transparent">
             <div className="container mx-auto max-w-6xl px-4 py-10 sm:px-8 md:py-14 lg:px-12">
                 {/* Hero */}
                 <section className="mx-auto mb-10 max-w-3xl text-center md:mb-12">
-                    <span className="inline-flex items-center rounded-full border border-rose-200 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wider text-rose-600 shadow-sm">
+                    <span className="inline-flex items-center rounded-full border border-gold/25 bg-warm-white px-3 py-1 text-xs font-semibold uppercase tracking-wider text-wine shadow-sm">
                         Contacto
                     </span>
-                    <h1 className="mt-4 text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl">
+                    <h1 className="mt-4 text-4xl font-bold tracking-tight text-chocolate sm:text-5xl">
                         Hablemos de tu próximo pedido
                     </h1>
-                    <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-gray-600 sm:text-lg">
+                    <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
                         Cuéntanos qué necesitas y te responderemos a la brevedad. Si prefieres
                         algo más directo, también puedes escribirnos por WhatsApp.
                     </p>
-                    <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-gray-600 sm:text-sm">
-                        <span className="inline-flex items-center gap-2 rounded-full border border-rose-100 bg-white px-3 py-1.5 shadow-sm">
-                            <Clock3 className="h-4 w-4 text-rose-500" />
+                    <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-muted-foreground sm:text-sm">
+                        <span className="inline-flex items-center gap-2 rounded-full border border-gold/20 bg-warm-white px-3 py-1.5 shadow-sm">
+                            <Clock3 className="h-4 w-4 text-gold-dark" />
                             Respondemos en menos de 24 h
                         </span>
-                        <span className="inline-flex items-center gap-2 rounded-full border border-rose-100 bg-white px-3 py-1.5 shadow-sm">
-                            <ShieldCheck className="h-4 w-4 text-rose-500" />
+                        <span className="inline-flex items-center gap-2 rounded-full border border-gold/20 bg-warm-white px-3 py-1.5 shadow-sm">
+                            <ShieldCheck className="h-4 w-4 text-gold-dark" />
                             {CONTACT_INFO.schedule}
                         </span>
                     </div>
@@ -216,16 +216,16 @@ export default function ContactoPage() {
 
                 {/* Formulario protagonista */}
                 <section className="mx-auto max-w-4xl">
-                    <div className="rounded-3xl border border-rose-100 bg-white p-6 shadow-xl shadow-rose-100/40 sm:p-8 md:p-10">
+                    <div className="rounded-3xl border border-gold/20 bg-warm-white p-6 shadow-xl shadow-blush/40 sm:p-8 md:p-10">
                         {enviado ? (
                             <div className="py-10 text-center" role="status" aria-live="polite">
-                                <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-green-100">
-                                    <CheckCircle2 className="h-11 w-11 text-green-600" />
+                                <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-sage/15">
+                                    <CheckCircle2 className="h-11 w-11 text-sage" />
                                 </div>
-                                <h2 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+                                <h2 className="text-2xl font-bold text-chocolate sm:text-3xl">
                                     ¡Mensaje enviado!
                                 </h2>
-                                <p className="mx-auto mt-3 max-w-md text-gray-600">
+                                <p className="mx-auto mt-3 max-w-md text-muted-foreground">
                                     {ultimoEnvio
                                         ? `Gracias, ${ultimoEnvio.nombre}. Te responderemos a ${ultimoEnvio.email} a la brevedad.`
                                         : 'Gracias por contactarnos. Te responderemos a la brevedad.'}
@@ -233,7 +233,7 @@ export default function ContactoPage() {
                                 <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                                     <Button
                                         onClick={enviarOtro}
-                                        className="bg-rose-600 hover:bg-rose-700"
+                                        className="bg-primary"
                                     >
                                         Enviar otro mensaje
                                     </Button>
@@ -251,18 +251,18 @@ export default function ContactoPage() {
                             </div>
                         ) : (
                             <>
-                                <div className="mb-6 flex flex-col justify-between gap-2 border-b border-gray-100 pb-5 sm:flex-row sm:items-end">
+                                <div className="mb-6 flex flex-col justify-between gap-2 border-b border-sand/70 pb-5 sm:flex-row sm:items-end">
                                     <div>
-                                        <h2 className="text-2xl font-bold text-gray-900">
+                                        <h2 className="text-2xl font-bold text-chocolate">
                                             Envíanos un mensaje
                                         </h2>
-                                        <p className="mt-1 text-sm text-gray-500">
+                                        <p className="mt-1 text-sm text-muted-foreground">
                                             Completa el formulario y te responderemos a la
                                             brevedad.
                                         </p>
                                     </div>
-                                    <p className="text-xs text-gray-400">
-                                        Los campos con <span className="text-rose-500">*</span>{' '}
+                                    <p className="text-xs text-muted-foreground/70">
+                                        Los campos con <span className="text-gold-dark">*</span>{' '}
                                         son obligatorios
                                     </p>
                                 </div>
@@ -281,10 +281,10 @@ export default function ContactoPage() {
                                     <div className="grid gap-5 sm:grid-cols-2">
                                         <div>
                                             <label
-                                                className="mb-1.5 block text-sm font-medium text-gray-700"
+                                                className="mb-1.5 block text-sm font-medium text-foreground"
                                                 htmlFor="nombre"
                                             >
-                                                Nombre completo <span className="text-rose-500">*</span>
+                                                Nombre completo <span className="text-gold-dark">*</span>
                                             </label>
                                             <Input
                                                 id="nombre"
@@ -295,7 +295,7 @@ export default function ContactoPage() {
                                                 aria-invalid={!!errors.nombre}
                                             />
                                             {errors.nombre && (
-                                                <p className="mt-1 text-sm text-red-500">
+                                                <p className="mt-1 text-sm text-destructive">
                                                     {errors.nombre.message}
                                                 </p>
                                             )}
@@ -303,11 +303,11 @@ export default function ContactoPage() {
 
                                         <div>
                                             <label
-                                                className="mb-1.5 block text-sm font-medium text-gray-700"
+                                                className="mb-1.5 block text-sm font-medium text-foreground"
                                                 htmlFor="email"
                                             >
                                                 Correo electrónico{' '}
-                                                <span className="text-rose-500">*</span>
+                                                <span className="text-gold-dark">*</span>
                                             </label>
                                             <Input
                                                 id="email"
@@ -319,7 +319,7 @@ export default function ContactoPage() {
                                                 aria-invalid={!!errors.email}
                                             />
                                             {errors.email && (
-                                                <p className="mt-1 text-sm text-red-500">
+                                                <p className="mt-1 text-sm text-destructive">
                                                     {errors.email.message}
                                                 </p>
                                             )}
@@ -327,11 +327,11 @@ export default function ContactoPage() {
 
                                         <div>
                                             <label
-                                                className="mb-1.5 block text-sm font-medium text-gray-700"
+                                                className="mb-1.5 block text-sm font-medium text-foreground"
                                                 htmlFor="telefono"
                                             >
                                                 Teléfono{' '}
-                                                <span className="font-normal text-gray-400">
+                                                <span className="font-normal text-muted-foreground/70">
                                                     (opcional)
                                                 </span>
                                             </label>
@@ -344,7 +344,7 @@ export default function ContactoPage() {
                                                 autoComplete="tel"
                                             />
                                             {errors.telefono && (
-                                                <p className="mt-1 text-sm text-red-500">
+                                                <p className="mt-1 text-sm text-destructive">
                                                     {errors.telefono.message}
                                                 </p>
                                             )}
@@ -352,11 +352,11 @@ export default function ContactoPage() {
 
                                         <div>
                                             <label
-                                                className="mb-1.5 block text-sm font-medium text-gray-700"
+                                                className="mb-1.5 block text-sm font-medium text-foreground"
                                                 htmlFor="asunto"
                                             >
                                                 Motivo de contacto{' '}
-                                                <span className="text-rose-500">*</span>
+                                                <span className="text-gold-dark">*</span>
                                             </label>
                                             <Controller
                                                 control={control}
@@ -387,13 +387,13 @@ export default function ContactoPage() {
                                                 )}
                                             />
                                             {errors.asunto && (
-                                                <p className="mt-1 text-sm text-red-500">
+                                                <p className="mt-1 text-sm text-destructive">
                                                     {errors.asunto.message}
                                                 </p>
                                             )}
                                             {motivoSeleccionado === 'Otro' &&
                                                 !errors.asunto && (
-                                                    <p className="mt-1 text-xs text-gray-400">
+                                                    <p className="mt-1 text-xs text-muted-foreground/70">
                                                         Cuéntanos el motivo en el mensaje.
                                                     </p>
                                                 )}
@@ -402,10 +402,10 @@ export default function ContactoPage() {
 
                                     <div>
                                         <label
-                                            className="mb-1.5 block text-sm font-medium text-gray-700"
+                                            className="mb-1.5 block text-sm font-medium text-foreground"
                                             htmlFor="mensaje"
                                         >
-                                            Mensaje <span className="text-rose-500">*</span>
+                                            Mensaje <span className="text-gold-dark">*</span>
                                         </label>
                                         <Textarea
                                             id="mensaje"
@@ -420,17 +420,17 @@ export default function ContactoPage() {
                                         <div className="mt-1.5 flex items-start justify-between gap-3">
                                             <div id="mensaje-ayuda">
                                                 {errors.mensaje ? (
-                                                    <p className="text-sm text-red-500">
+                                                    <p className="text-sm text-destructive">
                                                         {errors.mensaje.message}
                                                     </p>
                                                 ) : (
-                                                    <p className="text-xs text-gray-400">
+                                                    <p className="text-xs text-muted-foreground/70">
                                                         Mientras más detalle nos des, mejor podremos
                                                         ayudarte.
                                                     </p>
                                                 )}
                                             </div>
-                                            <span className="shrink-0 text-xs text-gray-400">
+                                            <span className="shrink-0 text-xs text-muted-foreground/70">
                                                 {mensajeLength}/5000
                                             </span>
                                         </div>
@@ -454,12 +454,12 @@ export default function ContactoPage() {
                                             />
                                             <label
                                                 htmlFor="aceptaPrivacidad"
-                                                className="text-sm leading-snug text-gray-600"
+                                                className="text-sm leading-snug text-muted-foreground"
                                             >
                                                 Acepto la{' '}
                                                 <Link
                                                     href="/privacidad-y-seguridad"
-                                                    className="text-rose-600 underline underline-offset-2"
+                                                    className="text-wine underline underline-offset-2"
                                                 >
                                                     política de privacidad
                                                 </Link>{' '}
@@ -468,14 +468,14 @@ export default function ContactoPage() {
                                             </label>
                                         </div>
                                         {errors.aceptaPrivacidad && (
-                                            <p className="mt-1 text-sm text-red-500">
+                                            <p className="mt-1 text-sm text-destructive">
                                                 {errors.aceptaPrivacidad.message}
                                             </p>
                                         )}
                                     </div>
 
                                     {errorEnvio && (
-                                        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                                        <div className="rounded-xl border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive">
                                             {errorEnvio}{' '}
                                             <a
                                                 href={`mailto:${CONTACT_INFO.email}`}
@@ -486,15 +486,15 @@ export default function ContactoPage() {
                                         </div>
                                     )}
 
-                                    <div className="flex flex-col gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
-                                        <p className="text-xs text-gray-400">
+                                    <div className="flex flex-col gap-3 border-t border-sand/70 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                                        <p className="text-xs text-muted-foreground/70">
                                             Tus datos se usan solo para responder tu consulta.
                                         </p>
                                         <Button
                                             type="submit"
                                             size="lg"
                                             disabled={isSubmitting}
-                                            className="w-full bg-rose-600 hover:bg-rose-700 sm:w-auto"
+                                            className="w-full bg-primary sm:w-auto"
                                         >
                                             {isSubmitting ? (
                                                 <>
@@ -518,10 +518,10 @@ export default function ContactoPage() {
                 {/* Canales de contacto */}
                 <section className="mx-auto mt-14 max-w-5xl">
                     <div className="mb-5 text-center">
-                        <h2 className="text-2xl font-bold text-gray-900">
+                        <h2 className="text-2xl font-bold text-chocolate">
                             También puedes contactarnos así
                         </h2>
-                        <p className="mt-1 text-sm text-gray-500">
+                        <p className="mt-1 text-sm text-muted-foreground">
                             Elige el canal que prefieras; estamos para ayudarte.
                         </p>
                     </div>
@@ -533,7 +533,7 @@ export default function ContactoPage() {
                             title="WhatsApp"
                             value={CONTACT_INFO.phoneDisplay}
                             hint="Respuesta rápida →"
-                            accent="bg-green-100 text-green-700"
+                            accent="bg-sage/15 text-sage"
                             external
                         />
                         <ContactCard
@@ -542,7 +542,7 @@ export default function ContactoPage() {
                             title="Correo"
                             value={CONTACT_INFO.email}
                             hint="Escríbenos →"
-                            accent="bg-rose-100 text-rose-700"
+                            accent="bg-blush text-wine"
                         />
                         <ContactCard
                             href={`tel:${CONTACT_INFO.phoneE164}`}
@@ -550,7 +550,7 @@ export default function ContactoPage() {
                             title="Teléfono"
                             value={CONTACT_INFO.phoneDisplay}
                             hint={CONTACT_INFO.schedule}
-                            accent="bg-blue-100 text-blue-700"
+                            accent="bg-gold/15 text-gold-dark"
                         />
                         <ContactCard
                             href={CONTACT_INFO.mapsUrl}
@@ -558,19 +558,19 @@ export default function ContactoPage() {
                             title="Visítanos"
                             value={CONTACT_INFO.address}
                             hint="Ver en Google Maps →"
-                            accent="bg-amber-100 text-amber-700"
+                            accent="bg-blush text-wine"
                             external
                         />
                     </div>
 
-                    <p className="mt-6 flex items-center justify-center gap-2 text-sm text-gray-500">
-                        <FaInstagram className="h-4 w-4 text-rose-500" />
+                    <p className="mt-6 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                        <FaInstagram className="h-4 w-4 text-gold-dark" />
                         Síguenos en{' '}
                         <a
                             href={CONTACT_INFO.instagramUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-medium text-rose-600 underline-offset-2 hover:underline"
+                            className="font-medium text-wine underline-offset-2 hover:underline"
                         >
                             {CONTACT_INFO.instagramHandle}
                         </a>

@@ -3,9 +3,8 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { Menu, X, Search, User, LogOut, ShieldCheck, ChevronDown, ChevronLeft } from 'lucide-react';
+import { Menu, Search, User, LogOut, ShieldCheck, ChevronDown, ChevronLeft } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
-import { useCartStore } from '@/store/cartStore';
 import { useSearch } from '@/hooks/useSearch';
 import api from '@/lib/axios';
 import CartSheet from '@/components/cart/CartSheet';
@@ -27,7 +26,59 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Category } from '@/types';
+import { Category, User as AppUser } from '@/types';
+
+function UserMenu({ user, onLogout }: { user: AppUser | null; onLogout: () => void }) {
+    return user ? (
+        <DropdownMenu modal={false}>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="flex items-center gap-2">
+                    <User className="w-5 h-5" />
+                    <span className="text-sm sm:text-base hidden sm:inline">{user.primerNombre} {user.primerApellido?.charAt(0)}.</span>
+                    {user.rol === 'ADMIN' && <ShieldCheck className="w-4 h-4 text-gold-dark" />}
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                {user.rol === 'ADMIN' ? (
+                    <DropdownMenuItem asChild>
+                        <Link href="/admin">Panel Administrador</Link>
+                    </DropdownMenuItem>
+                ) : (
+                    <>
+                        <DropdownMenuItem asChild>
+                            <Link href="/account/profile">Mi Perfil</Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                            <Link href="/account/orders">Mis Pedidos</Link>
+                        </DropdownMenuItem>
+                    </>
+                )}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={onLogout} className="text-destructive">
+                    <LogOut className="w-4 h-4 mr-2" /> Cerrar sesión
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    ) : (
+        <DropdownMenu modal={false}>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon">
+                    <User className="w-5 h-5" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Mi cuenta</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                    <Link href="/auth/login">Iniciar sesión</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                    <Link href="/auth/register">Registrarse</Link>
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+}
 
 export default function Navbar() {
     const [showSuggestions, setShowSuggestions] = useState(false);
@@ -91,86 +142,41 @@ export default function Navbar() {
         { href: '/contacto', label: 'Contacto' },
     ];
 
-    const UserMenu = () => (
-        user ? (
-            <DropdownMenu modal={false}>
-                <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="flex items-center gap-2">
-                        <User className="w-5 h-5" />
-                        <span className="text-sm sm:text-base hidden sm:inline">{user.primerNombre} {user.primerApellido?.charAt(0)}.</span>
-                        {user.rol === 'ADMIN' && <ShieldCheck className="w-4 h-4 text-red-600" />}
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                    {user.rol === 'ADMIN' ? (
-                        <DropdownMenuItem asChild>
-                            <Link href="/admin">Panel Administrador</Link>
-                        </DropdownMenuItem>
-                    ) : (
-                        <>
-                            <DropdownMenuItem asChild>
-                                <Link href="/account/profile">Mi Perfil</Link>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem asChild>
-                                <Link href="/account/orders">Mis Pedidos</Link>
-                            </DropdownMenuItem>
-                        </>
-                    )}
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={handleLogout} className="text-red-600">
-                        <LogOut className="w-4 h-4 mr-2" /> Cerrar sesión
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
-        ) : (
-            <DropdownMenu modal={false}>
-                <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon">
-                        <User className="w-5 h-5" />
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                    <DropdownMenuLabel>Mi cuenta</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem asChild>
-                        <Link href="/auth/login">Iniciar sesión</Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                        <Link href="/auth/register">Registrarse</Link>
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
-        )
-    );
-
     return (
-        <nav className="bg-white sticky top-0 z-50">
+        <nav className="sticky top-0 z-50 border-b border-sand/70 bg-cream/90 backdrop-blur-md">
             <div className="container mx-auto px-3 sm:px-6 md:px-12 lg:px-20 xl:px-24 2xl:px-28">
                 <div className="flex items-center h-[4.5rem] gap-3 sm:gap-4">
                     {/* Logo */}
-                    <Link href="/" className="flex items-center shrink-0">
-                        <img src="https://res.cloudinary.com/dtkxwlj5g/image/upload/q_auto/f_auto/v1780357889/logo_pasteleria_sin_fondo_asbb6y.png" alt="Logo" className="h-12 sm:h-14 lg:h-16 w-auto" />
+                    <Link href="/" className="flex items-center shrink-0 transition-opacity hover:opacity-90">
+                        <Image
+                            src="https://res.cloudinary.com/dtkxwlj5g/image/upload/q_auto/f_auto/v1780357889/logo_pasteleria_sin_fondo_asbb6y.png"
+                            alt="Pastelería Mil Sabores"
+                            width={238}
+                            height={253}
+                            priority
+                            className="h-12 sm:h-14 lg:h-16 w-auto"
+                        />
                     </Link>
 
-                    {/* Desktop Navigation (md+) */}
-                    <div className="hidden md:flex items-center space-x-1 sm:space-x-3 lg:space-x-5 ml-4">
+                    {/* Desktop Navigation (lg+) */}
+                    <div className="hidden lg:flex items-center space-x-1 sm:space-x-3 lg:space-x-5 ml-4">
                         {navLinks.map((link) => (
                             <Link
                                 key={link.href}
                                 href={link.href}
-                                className={`px-3 py-1.5 rounded-md text-sm sm:text-base hover:text-rose-600 transition ${pathname === link.href ? 'text-rose-600 font-semibold' : ''}`}
+                                className={`relative px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors after:absolute after:bottom-0 after:left-3 after:right-3 after:h-px after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-300 hover:text-wine hover:after:scale-x-100 sm:text-xs ${pathname === link.href ? 'text-wine after:scale-x-100' : 'text-chocolate/75'}`}
                             >
                                 {link.label}
                             </Link>
                         ))}
                         <DropdownMenu modal={false}>
                             <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" className="hover:text-rose-600 flex items-center gap-1 text-sm sm:text-base px-3 font-normal">
+                                <Button variant="ghost" className="flex items-center gap-1 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-chocolate/75 hover:text-wine sm:text-xs">
                                     Categorías <ChevronDown className="w-4 h-4" />
                                 </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="start" className="w-56">
-                                <DropdownMenuLabel>Todas las categorías</DropdownMenuLabel>
+                            <DropdownMenuContent align="start" className="w-56 border border-sand/80">
+                                <DropdownMenuLabel className="font-heading text-sm text-wine">Todas las categorías</DropdownMenuLabel>
                                 <DropdownMenuSeparator />
                                 {isLoadingCategories ? (
                                     <DropdownMenuItem disabled>Cargando...</DropdownMenuItem>
@@ -192,8 +198,8 @@ export default function Navbar() {
                     {/* Spacer */}
                     <div className="flex-1" />
 
-                    {/* Desktop Search (md+) */}
-                    <div className="hidden md:flex relative" ref={searchRef}>
+                    {/* Desktop Search (lg+) */}
+                    <div className="hidden lg:flex relative" ref={searchRef}>
                         <form onSubmit={handleSearchSubmit} className="flex">
                             <Input
                                 type="search"
@@ -204,25 +210,25 @@ export default function Navbar() {
                                     if (e.target.value.length > 1) setShowSuggestions(true);
                                     else setShowSuggestions(false);
                                 }}
-                                className="w-40 lg:w-80 xl:w-96 rounded-r-none"
+                                className="w-40 rounded-r-none border-sand bg-warm-white/80 lg:w-80 xl:w-96"
                             />
-                            <Button type="submit" variant="default" className="rounded-l-none">
+                            <Button type="submit" variant="default" className="rounded-l-none px-4" aria-label="Buscar">
                                 <Search className="w-4 h-4" />
                             </Button>
                         </form>
                         {showSuggestions && (
-                            <div className="absolute top-full left-0 right-0 bg-white shadow-lg border rounded-md mt-1 z-50 max-h-80 overflow-y-auto min-w-[200px]">
+                            <div className="absolute top-full left-0 right-0 mt-2 z-50 max-h-80 min-w-[200px] overflow-y-auto rounded-2xl border border-sand/80 bg-popover shadow-xl">
                                 {isSearching ? (
-                                    <div className="p-2 text-center text-gray-500">Buscando...</div>
+                                    <div className="p-3 text-center text-sm text-muted-foreground">Buscando...</div>
                                 ) : suggestions.length > 0 ? (
                                     <>
                                         {suggestions.map((product) => (
                                             <div
                                                 key={product.id}
-                                                className="p-2 hover:bg-gray-100 cursor-pointer flex items-center gap-3"
+                                                className="flex cursor-pointer items-center gap-3 p-2.5 transition-colors hover:bg-blush/35"
                                                 onClick={() => handleSuggestionClick(product.slug)}
                                             >
-                                                <div className="relative w-10 h-10 rounded-md overflow-hidden bg-gray-100 shrink-0">
+                                                <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-muted">
                                                     {(() => {
                                                         const img = product.imagenPrincipal || product.imagenes?.[0];
                                                         return img ? (
@@ -234,45 +240,45 @@ export default function Navbar() {
                                                                 sizes="40px"
                                                             />
                                                         ) : (
-                                                            <div className="w-full h-full flex items-center justify-center text-gray-300">
+                                                            <div className="flex h-full w-full items-center justify-center text-muted-foreground/50">
                                                                 <Search className="w-4 h-4" />
                                                             </div>
                                                         );
                                                     })()}
                                                 </div>
                                                 <div className="min-w-0 flex-1">
-                                                    <p className="text-sm font-medium truncate">{product.nombre}</p>
-                                                    <p className="text-xs text-gray-500">${product.precio.toLocaleString()}</p>
+                                                    <p className="truncate text-sm font-medium text-foreground">{product.nombre}</p>
+                                                    <p className="text-xs text-muted-foreground">${product.precio.toLocaleString()}</p>
                                                 </div>
                                             </div>
                                         ))}
                                         <div
-                                            className="p-2 text-center text-rose-600 hover:bg-gray-100 cursor-pointer"
+                                            className="cursor-pointer border-t border-border/70 p-2.5 text-center text-sm font-medium text-wine transition-colors hover:bg-blush/35"
                                             onClick={() => router.push(`/buscar?q=${encodeURIComponent(searchTerm)}`)}
                                         >
                                             Ver todos los resultados
                                         </div>
                                     </>
                                 ) : searchTerm.length > 1 ? (
-                                    <div className="p-2 text-center text-gray-500">No se encontraron productos</div>
+                                    <div className="p-3 text-center text-sm text-muted-foreground">No se encontraron productos</div>
                                 ) : null}
                             </div>
                         )}
                     </div>
 
-                    <div className="flex items-center gap-2 ml-4 md:ml-6">
+                    <div className="flex items-center gap-1.5 ml-2 lg:ml-6">
                         <CartSheet />
-                        <UserMenu />
+                        <UserMenu user={user} onLogout={handleLogout} />
                     </div>
 
-                    {/* Mobile menu drawer (md-) */}
+                    {/* Mobile menu drawer (lg-) */}
                     <Sheet onOpenChange={(open) => { if (!open) setShowMobileCategories(false); }}>
                         <SheetTrigger asChild>
-                            <button className="md:hidden p-2 rounded-md hover:bg-gray-100">
+                            <button className="lg:hidden rounded-full p-2 text-chocolate transition-colors hover:bg-blush/40" aria-label="Abrir menú">
                                 <Menu className="w-6 h-6" />
                             </button>
                         </SheetTrigger>
-                        <SheetContent side="left" className="w-4/5 max-w-sm">
+                        <SheetContent side="left" className="w-4/5 max-w-sm border-sand bg-cream">
                             {showMobileCategories ? (
                                 <>
                                     <SheetHeader>
@@ -284,20 +290,20 @@ export default function Navbar() {
                                             >
                                                 <ChevronLeft className="w-5 h-5" />
                                             </Button>
-                                            <SheetTitle>Categorías</SheetTitle>
+                                            <SheetTitle className="text-xl text-wine">Categorías</SheetTitle>
                                         </div>
                                     </SheetHeader>
                                     <div className="px-6 py-4 space-y-1">
                                         {isLoadingCategories ? (
-                                            <p className="text-gray-500 text-sm py-2">Cargando...</p>
+                                            <p className="py-2 text-sm text-muted-foreground">Cargando...</p>
                                         ) : categories.length === 0 ? (
-                                            <p className="text-gray-500 text-sm py-2">No hay categorías</p>
+                                            <p className="py-2 text-sm text-muted-foreground">No hay categorías</p>
                                         ) : (
                                             categories.map((cat) => (
                                                 <SheetClose key={cat.id} asChild>
                                                     <Link
                                                         href={`/categoria/${cat.slug}`}
-                                                        className="block py-2.5 px-2 rounded-md text-sm hover:bg-accent transition-colors"
+                                                        className="block rounded-xl px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-blush/40"
                                                     >
                                                         {cat.nombre}
                                                     </Link>
@@ -309,7 +315,7 @@ export default function Navbar() {
                             ) : (
                                 <>
                                     <SheetHeader>
-                                        <SheetTitle>Menú</SheetTitle>
+                                        <SheetTitle className="text-2xl text-wine">Menú</SheetTitle>
                                     </SheetHeader>
                                     <div className="px-6 py-4 space-y-1">
                                         <form onSubmit={handleSearchSubmit} className="flex mb-3">
@@ -318,22 +324,22 @@ export default function Navbar() {
                                                 placeholder="Buscar productos..."
                                                 value={searchTerm}
                                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                                className="flex-1 rounded-r-none"
+                                                className="flex-1 rounded-r-none border-sand"
                                             />
                                             <SheetClose asChild>
-                                                <Button type="submit" className="rounded-l-none">
+                                                <Button type="submit" className="rounded-l-none px-4">
                                                     <Search className="w-4 h-4" />
                                                 </Button>
                                             </SheetClose>
                                         </form>
 
-                                        <div className="border-t pt-2 mb-2" />
+                                        <div className="mb-2 border-t border-border/70 pt-2" />
 
                                         {navLinks.map((link) => (
                                             <SheetClose key={link.href} asChild>
                                                 <Link
                                                     href={link.href}
-                                                    className={`block py-2.5 px-2 rounded-md text-sm transition-colors hover:bg-accent ${pathname === link.href ? 'text-rose-600 font-semibold bg-accent' : ''}`}
+                                                    className={`block rounded-xl px-3 py-2.5 text-sm font-medium tracking-wide transition-colors hover:bg-blush/40 ${pathname === link.href ? 'bg-blush/45 text-wine' : 'text-foreground'}`}
                                                 >
                                                     {link.label}
                                                 </Link>
@@ -342,50 +348,50 @@ export default function Navbar() {
 
                                         <button
                                             onClick={() => setShowMobileCategories(true)}
-                                            className="flex items-center justify-between w-full py-2.5 px-2 rounded-md text-sm transition-colors hover:bg-accent"
+                                            className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-blush/40"
                                         >
                                             Categorías
                                             <ChevronDown className="w-4 h-4 -rotate-90" />
                                         </button>
 
-                                        <div className="border-t pt-2 mt-2" />
+                                        <div className="mt-2 border-t border-border/70 pt-2" />
 
                                         {user ? (
                                             <>
-                                                <p className="py-2 px-2 text-xs text-muted-foreground">Hola, {user.primerNombre}</p>
+                                                <p className="px-3 py-2 text-xs uppercase tracking-widest text-muted-foreground">Hola, {user.primerNombre}</p>
                                                 {user.rol === 'ADMIN' ? (
                                                     <SheetClose asChild>
-                                                        <Link href="/admin" className="block py-2.5 px-2 rounded-md text-sm hover:bg-accent transition-colors">
+                                                        <Link href="/admin" className="block rounded-xl px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-blush/40">
                                                             Panel Administrador
                                                         </Link>
                                                     </SheetClose>
                                                 ) : (
                                                     <>
                                                         <SheetClose asChild>
-                                                            <Link href="/account/profile" className="block py-2.5 px-2 rounded-md text-sm hover:bg-accent transition-colors">
+                                                            <Link href="/account/profile" className="block rounded-xl px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-blush/40">
                                                                 Mi Perfil
                                                             </Link>
                                                         </SheetClose>
                                                         <SheetClose asChild>
-                                                            <Link href="/account/orders" className="block py-2.5 px-2 rounded-md text-sm hover:bg-accent transition-colors">
+                                                            <Link href="/account/orders" className="block rounded-xl px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-blush/40">
                                                                 Mis Pedidos
                                                             </Link>
                                                         </SheetClose>
                                                     </>
                                                 )}
-                                                <button onClick={handleLogout} className="block w-full text-left py-2.5 px-2 rounded-md text-sm text-red-600 hover:bg-accent transition-colors">
+                                                <button onClick={handleLogout} className="block w-full rounded-xl px-3 py-2.5 text-left text-sm text-destructive transition-colors hover:bg-destructive/10">
                                                     Cerrar sesión
                                                 </button>
                                             </>
                                         ) : (
                                             <>
                                                 <SheetClose asChild>
-                                                    <Link href="/auth/login" className="block py-2.5 px-2 rounded-md text-sm hover:bg-accent transition-colors">
+                                                    <Link href="/auth/login" className="block rounded-xl px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-blush/40">
                                                         Iniciar sesión
                                                     </Link>
                                                 </SheetClose>
                                                 <SheetClose asChild>
-                                                    <Link href="/auth/register" className="block py-2.5 px-2 rounded-md text-sm hover:bg-accent transition-colors">
+                                                    <Link href="/auth/register" className="block rounded-xl px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-blush/40">
                                                         Registrarse
                                                     </Link>
                                                 </SheetClose>

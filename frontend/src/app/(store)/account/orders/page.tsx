@@ -19,7 +19,7 @@ const COLOR_CLASSES: Record<string, string> = {
     green: 'bg-green-100 text-green-800',
     red: 'bg-red-100 text-red-800',
     orange: 'bg-orange-100 text-orange-800',
-    gray: 'bg-gray-100 text-gray-800',
+    gray: 'bg-muted text-chocolate',
 };
 
 export default function OrdersPage() {
@@ -48,16 +48,16 @@ function OrdersContent() {
 
     if (loading) {
         return <div className="animate-pulse space-y-4">
-            {[1, 2, 3].map(i => <div key={i} className="h-24 bg-gray-100 rounded-lg" />)}
+            {[1, 2, 3].map(i => <div key={i} className="h-24 bg-muted rounded-lg" />)}
         </div>;
     }
 
     if (orders.length === 0) {
         return (
             <div className="text-center py-12">
-                <Package className="w-16 h-16 mx-auto text-gray-300 mb-4" />
-                <h2 className="text-xl font-bold mb-2">No tienes pedidos</h2>
-                <p className="text-gray-500 mb-6">Aún no has realizado ninguna compra</p>
+                <Package className="w-16 h-16 mx-auto text-muted-foreground/40 mb-4" />
+                <h2 className="text-xl font-semibold text-chocolate mb-2">No tienes pedidos</h2>
+                <p className="text-muted-foreground mb-6">Aún no has realizado ninguna compra</p>
                 <Link href="/">
                     <Button>Ir a comprar</Button>
                 </Link>
@@ -67,32 +67,32 @@ function OrdersContent() {
 
     return (
         <div>
-            <h2 className="text-xl font-bold mb-6">Mis pedidos</h2>
+            <h2 className="mb-6 text-xl font-semibold text-chocolate">Mis pedidos</h2>
             <div className="space-y-4">
                 {orders.map((order) => (
                     <Link
                         key={order.id}
                         href={`/account/orders/${order.id}`}
-                        className="block border rounded-lg p-4 hover:border-gray-400 transition-colors"
+                        className="block rounded-2xl border border-sand/70 bg-warm-white p-4 hover:border-gold/60 transition-colors"
                     >
                         <div className="flex items-center justify-between">
                             <div>
                                 <div className="flex items-center gap-3 mb-2">
                                     <span className="font-semibold">{order.numeroPedido}</span>
                                     <span
-                                        className={`text-xs px-2 py-0.5 rounded-full font-medium ${COLOR_CLASSES[statusInfo.colors[order.estado as keyof typeof statusInfo.colors] || 'gray'] || 'bg-gray-100'}`}
+                                        className={`text-xs px-2 py-0.5 rounded-full font-medium ${COLOR_CLASSES[statusInfo.colors[order.estado as keyof typeof statusInfo.colors] || 'gray'] || 'bg-muted'}`}
                                     >
                                         {statusInfo.labels[order.estado as keyof typeof statusInfo.labels] || order.estado}
                                     </span>
                                     <PaymentStatusBadge status={order.estadoPago} />
                                 </div>
-                                <p className="text-sm text-gray-500">
+                                <p className="text-sm text-muted-foreground">
                                     {new Date(order.createdAt).toLocaleDateString('es-CL', { year: 'numeric', month: 'long', day: 'numeric' })} · {order.items.length} producto{order.items.length !== 1 ? 's' : ''}
                                 </p>
                             </div>
                             <div className="flex items-center gap-4">
-                                <span className="font-bold">${order.total.toLocaleString()}</span>
-                                <ChevronRight className="w-5 h-5 text-gray-400" />
+                                <span className="font-semibold">${order.total.toLocaleString()}</span>
+                                <ChevronRight className="w-5 h-5 text-muted-foreground/70" />
                             </div>
                         </div>
                     </Link>

@@ -37,36 +37,37 @@ export default function CartReviewStep() {
 
     return (
         <div>
-            <h2 className="text-xl font-bold mb-6">Revisa tu pedido</h2>
-            <div className="space-y-4 mb-6">
+            <p className="font-accent text-2xl text-gold-dark">Paso 1</p>
+            <h2 className="mb-6 mt-1 text-2xl font-semibold text-chocolate">Revisa tu pedido</h2>
+            <div className="mb-6 space-y-3">
                 {items.map((item) => (
-                    <div key={item.productId} className="flex gap-4 border-b pb-4">
-                        <div className="relative w-20 h-20 bg-gray-100 rounded-md overflow-hidden shrink-0">
-                            {item.image && <Image src={item.image} alt={item.name} fill className="object-cover" />}
+                    <div key={item.productId} className="flex gap-4 rounded-2xl border border-sand/70 bg-warm-white p-3">
+                        <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-muted">
+                            {item.image && <Image src={item.image} alt={item.name} fill className="object-cover" sizes="80px" />}
                         </div>
                         <div className="flex-1">
-                            <p className="font-semibold">{item.name}</p>
-                            <p className="text-sm text-gray-600">${item.price.toLocaleString()}</p>
-                            <div className="flex items-center gap-2 mt-2">
-                                <Button size="icon" variant="outline" className="h-7 w-7" onClick={() => updateQuantity(item.productId, item.quantity - 1)} disabled={item.quantity <= 1}>
+                            <p className="font-heading text-base font-medium text-chocolate">{item.name}</p>
+                            <p className="text-sm text-muted-foreground">${item.price.toLocaleString()}</p>
+                            <div className="mt-2 flex items-center gap-2">
+                                <Button size="icon" variant="outline" className="h-7 w-7 border-sand" onClick={() => updateQuantity(item.productId, item.quantity - 1)} disabled={item.quantity <= 1} aria-label="Disminuir">
                                     <Minus className="w-3 h-3" />
                                 </Button>
-                                <span className="text-sm w-6 text-center">{item.quantity}</span>
-                                <Button size="icon" variant="outline" className="h-7 w-7" onClick={() => updateQuantity(item.productId, item.quantity + 1)}>
+                                <span className="w-6 text-center text-sm">{item.quantity}</span>
+                                <Button size="icon" variant="outline" className="h-7 w-7 border-sand" onClick={() => updateQuantity(item.productId, item.quantity + 1)} aria-label="Aumentar">
                                     <Plus className="w-3 h-3" />
                                 </Button>
-                                <Button size="icon" variant="ghost" className="h-7 w-7 text-red-500 ml-2" onClick={() => removeItem(item.productId)}>
+                                <Button size="icon" variant="ghost" className="ml-2 h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => removeItem(item.productId)} aria-label="Eliminar">
                                     <Trash2 className="w-4 h-4" />
                                 </Button>
                             </div>
                         </div>
-                        <p className="font-bold text-lg">${(item.price * item.quantity).toLocaleString()}</p>
+                        <p className="font-heading text-lg font-semibold text-wine">${(item.price * item.quantity).toLocaleString()}</p>
                     </div>
                 ))}
             </div>
 
-            <div className="bg-gray-50 rounded-lg p-4 mb-6">
-                <p className="text-sm font-medium mb-2">¿Tienes un cupón de descuento?</p>
+            <div className="mb-6 rounded-2xl border border-sand/70 bg-warm-white p-4">
+                <p className="mb-2 text-sm font-semibold text-chocolate">¿Tienes un cupón de descuento?</p>
                 <div className="flex gap-2">
                     <div className="relative flex-1">
                         <Input
@@ -74,15 +75,16 @@ export default function CartReviewStep() {
                             onChange={(e) => { setCouponCode(e.target.value); setCouponError(''); }}
                             placeholder="Ingresa tu código"
                             disabled={!!discount}
+                            className="pr-8"
                         />
                         {couponCode && (
-                            <button onClick={() => setCouponCode('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                            <button onClick={() => setCouponCode('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                                 <X className="w-4 h-4" />
                             </button>
                         )}
                     </div>
                     {discount ? (
-                        <Button variant="outline" onClick={() => removeDiscount()} className="text-red-500">
+                        <Button variant="outline" onClick={() => removeDiscount()} className="text-destructive hover:text-destructive">
                             Quitar
                         </Button>
                     ) : (
@@ -91,9 +93,9 @@ export default function CartReviewStep() {
                         </Button>
                     )}
                 </div>
-                {couponError && <p className="text-red-500 text-xs mt-1">{couponError}</p>}
+                {couponError && <p className="mt-1 text-xs text-destructive">{couponError}</p>}
                 {discount && (
-                    <div className="flex items-center gap-2 bg-green-50 border border-green-200 rounded-md px-3 py-2 text-sm text-green-700 mt-2">
+                    <div className="mt-2 flex items-center gap-2 rounded-lg border border-sage/30 bg-sage/10 px-3 py-2 text-sm text-sage">
                         <Tag className="w-4 h-4" />
                         <span className="font-medium">{discount.codigo}</span>
                         <span>- {discount.tipo === 'PORCENTAJE' ? `${discount.valor}%` : `$${discount.valor.toLocaleString()}`}</span>

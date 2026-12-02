@@ -36,7 +36,7 @@ export default function TrackOrderPage() {
     if (loading) {
         return (
             <div className="min-h-[60vh] flex items-center justify-center">
-                <Loader2 className="w-8 h-8 animate-spin text-rose-600" />
+                <Loader2 className="w-8 h-8 animate-spin text-wine" />
             </div>
         );
     }
@@ -44,19 +44,20 @@ export default function TrackOrderPage() {
     if (error || !order) {
         return (
             <div className="max-w-md mx-auto text-center py-12">
-                <Package className="w-16 h-16 mx-auto text-gray-300 mb-4" />
+                <Package className="w-16 h-16 mx-auto text-muted-foreground/40 mb-4" />
                 <h1 className="text-2xl font-bold mb-2">No encontramos tu pedido</h1>
-                <p className="text-gray-500">{error || 'El enlace puede haber expirado o ser incorrecto.'}</p>
+                <p className="text-muted-foreground">{error || 'El enlace puede haber expirado o ser incorrecto.'}</p>
             </div>
         );
     }
 
     return (
-        <div className="max-w-3xl mx-auto">
+        <div className="container mx-auto max-w-3xl px-4 py-8 sm:px-8 sm:py-12">
             <div className="mb-6 flex items-center gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold">Pedido {order.numeroPedido}</h1>
-                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                    <p className="font-accent text-2xl text-gold-dark">Seguimiento</p>
+                    <h1 className="text-2xl font-semibold text-chocolate sm:text-3xl">Pedido {order.numeroPedido}</h1>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
                         <OrderStatusBadge status={order.estado} statusInfo={statusInfo} />
                         <PaymentStatusBadge status={order.estadoPago} />
                     </div>
@@ -64,25 +65,25 @@ export default function TrackOrderPage() {
             </div>
 
             {showInvite && (
-                <div className="relative bg-rose-50 border border-rose-200 rounded-lg p-4 mb-4">
+                <div className="relative mb-4 rounded-2xl border border-gold/25 bg-blush/35 p-4">
                     <button
                         onClick={() => setShowInvite(false)}
-                        className="absolute top-2 right-2 text-rose-400 hover:text-rose-600"
+                        className="absolute top-2 right-2 text-wine/60 hover:text-wine"
                         aria-label="Cerrar"
                     >
                         <X className="w-4 h-4" />
                     </button>
-                    <p className="font-semibold text-rose-900 mb-1">Crea tu cuenta y gana beneficios</p>
-                    <p className="text-sm text-rose-800 mb-2">
+                    <p className="font-semibold text-wine mb-1">Crea tu cuenta y gana beneficios</p>
+                    <p className="text-sm text-wine/80 mb-2">
                         500 puntos de bienvenida, cupón de 10% y el historial de tus pedidos en un solo lugar.
                     </p>
                     <Link href={`/auth/register?email=${encodeURIComponent(order.emailDestinatario)}`}>
-                        <Button size="sm" className="bg-rose-600 hover:bg-rose-700">Registrarse</Button>
+                        <Button size="sm">Registrarse</Button>
                     </Link>
                 </div>
             )}
 
-            <div className="border rounded-lg p-4 space-y-4">
+            <div className="space-y-4 rounded-2xl border border-sand/70 bg-warm-white p-5">
                 <div>
                     <strong>Fecha:</strong>{' '}
                     {new Date(order.createdAt).toLocaleDateString('es-CL', {
@@ -125,10 +126,10 @@ export default function TrackOrderPage() {
                         ))}
                     </ul>
                 </div>
-                <div className="border-t pt-2 text-right font-bold">Total: ${order.total.toLocaleString()}</div>
+                <div className="border-t border-sand pt-2 text-right font-heading text-lg font-semibold text-wine">Total: ${order.total.toLocaleString()}</div>
             </div>
 
-            <p className="text-sm text-gray-500 text-center mt-6">
+            <p className="text-sm text-muted-foreground text-center mt-6">
                 Guarda este enlace para consultar el estado de tu pedido.
             </p>
         </div>

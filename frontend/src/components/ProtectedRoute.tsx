@@ -9,8 +9,8 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
         return (
             <div className="min-h-[60vh] flex items-center justify-center">
                 <div className="text-center">
-                    <Loader2 className="w-8 h-8 mx-auto animate-spin text-rose-600" />
-                    <p className="mt-2 text-sm text-gray-500">Cargando...</p>
+                    <Loader2 className="w-8 h-8 mx-auto animate-spin text-wine" />
+                    <p className="mt-2 text-sm text-muted-foreground">Cargando...</p>
                 </div>
             </div>
         );
@@ -26,8 +26,8 @@ export function AdminRoute({ children }: { children: React.ReactNode }) {
         return (
             <div className="min-h-[60vh] flex items-center justify-center">
                 <div className="text-center">
-                    <Loader2 className="w-8 h-8 mx-auto animate-spin text-rose-600" />
-                    <p className="mt-2 text-sm text-gray-500">Cargando...</p>
+                    <Loader2 className="w-8 h-8 mx-auto animate-spin text-wine" />
+                    <p className="mt-2 text-sm text-muted-foreground">Cargando...</p>
                 </div>
             </div>
         );

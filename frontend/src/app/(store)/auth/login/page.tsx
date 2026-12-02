@@ -22,23 +22,25 @@ export default function LoginPage() {
         try {
             await login(email, password, rememberMe);
             router.push('/');
-        } catch (error) {
+        } catch {
             alert('Credenciales incorrectas');
         }
     };
 
     return (
-        <div className="flex items-center justify-center py-8 sm:py-12">
-            <Card className="w-full max-w-md mx-4 sm:mx-auto">
-                <CardHeader>
-                    <CardTitle className="text-xl sm:text-2xl text-center font-bold">
+        <div className="flex items-center justify-center px-4 py-10 sm:py-16">
+            <Card className="w-full max-w-md border border-gold/20 shadow-[0_18px_50px_rgb(58_42_36/0.08)]">
+                <CardHeader className="text-center">
+                    <p className="font-accent text-2xl text-gold-dark">Bienvenido de nuevo</p>
+                    <CardTitle className="mt-1 text-center text-2xl sm:text-3xl font-semibold text-chocolate">
                         Iniciar sesión
                     </CardTitle>
+                    <span className="mx-auto mt-3 block h-px w-14 bg-gold/70" />
                 </CardHeader>
                 <CardContent>
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div className="space-y-1.5">
-                            <label htmlFor="email" className="block text-sm font-medium">
+                            <label htmlFor="email" className="block text-sm font-medium text-foreground">
                                 Email
                             </label>
                             <Input
@@ -53,7 +55,7 @@ export default function LoginPage() {
                         </div>
 
                         <div className="space-y-1.5">
-                            <label htmlFor="password" className="block text-sm font-medium">
+                            <label htmlFor="password" className="block text-sm font-medium text-foreground">
                                 Contraseña
                             </label>
                             <PasswordInput
@@ -83,7 +85,7 @@ export default function LoginPage() {
                         <Button
                             type="submit"
                             disabled={isLoading}
-                            className="w-full bg-rose-600 hover:bg-rose-700 text-white"
+                            className="w-full"
                         >
                             {isLoading ? 'Cargando...' : 'Ingresar'}
                         </Button>
@@ -92,7 +94,7 @@ export default function LoginPage() {
                 <CardFooter className="justify-center border-t-0 pt-0">
                     <p className="text-sm text-muted-foreground">
                         ¿No tienes cuenta?{' '}
-                        <Link href="/auth/register" className="text-rose-600 hover:underline font-medium">
+                        <Link href="/auth/register" className="font-medium text-wine hover:underline">
                             Regístrate
                         </Link>
                     </p>

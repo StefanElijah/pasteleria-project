@@ -85,15 +85,15 @@ function OrderDetailContent() {
 
     return (
         <div className="max-w-3xl mx-auto">
-            <h1 className="text-2xl font-bold mb-4">Pedido #{order.numeroPedido}</h1>
-            <div className="border rounded p-4 space-y-4">
+            <h1 className="text-2xl font-semibold text-chocolate mb-4">Pedido #{order.numeroPedido}</h1>
+            <div className="rounded-lg border border-sand p-4 space-y-4">
                 <div>
                     <strong>Estado:</strong> <OrderStatusBadge status={order.estado} statusInfo={statusInfo} />
                 </div>
                 <div>
                     <strong>Estado de pago:</strong> <PaymentStatusBadge status={order.estadoPago} />
                     {order.pagadoEn && (
-                        <span className="text-sm text-gray-500">
+                        <span className="text-sm text-muted-foreground">
                             {' '}
                             ({new Date(order.pagadoEn).toLocaleDateString('es-CL')})
                         </span>
@@ -128,13 +128,13 @@ function OrderDetailContent() {
                         ))}
                     </ul>
                 </div>
-                <div className="border-t pt-2 text-right font-bold">
+                <div className="border-t pt-2 text-right font-semibold">
                     Total: ${order.total.toLocaleString()}
                 </div>
             </div>
 
             {devoluciones.length > 0 && (
-                <div className="border rounded p-4 mt-4">
+                <div className="rounded-lg border border-sand p-4 mt-4">
                     <h2 className="font-semibold mb-2">Devoluciones</h2>
                     <div className="space-y-2">
                         {devoluciones.map((d) => (
@@ -144,7 +144,7 @@ function OrderDetailContent() {
                                     <span>{new Date(d.createdAt).toLocaleDateString('es-CL')}</span>
                                 </div>
                                 {d.montoReembolsado > 0 && (
-                                    <p className="text-gray-500">Monto reembolsado: ${d.montoReembolsado.toLocaleString()}</p>
+                                    <p className="text-muted-foreground">Monto reembolsado: ${d.montoReembolsado.toLocaleString()}</p>
                                 )}
                             </div>
                         ))}
@@ -157,9 +157,9 @@ function OrderDetailContent() {
                     {!showForm ? (
                         <Button variant="outline" onClick={() => setShowForm(true)}>Solicitar devolución</Button>
                     ) : (
-                        <div className="border rounded p-4 space-y-4">
+                        <div className="rounded-lg border border-sand p-4 space-y-4">
                             <h2 className="font-semibold">Solicitar devolución</h2>
-                            <p className="text-sm text-gray-500">Indica la cantidad a devolver por producto.</p>
+                            <p className="text-sm text-muted-foreground">Indica la cantidad a devolver por producto.</p>
                             {order.items.map((item) => (
                                 <div key={item.id} className="flex items-center justify-between gap-4">
                                     <span className="text-sm">{item.nombre} (comprados: {item.cantidad})</span>
@@ -182,7 +182,7 @@ function OrderDetailContent() {
                             </div>
                             <div className="flex justify-end gap-2">
                                 <Button variant="outline" onClick={() => setShowForm(false)}>Cancelar</Button>
-                                <Button onClick={handleSolicitar} disabled={sending} className="bg-rose-600 hover:bg-rose-700">
+                                <Button onClick={handleSolicitar} disabled={sending} className="bg-primary hover:bg-primary/90">
                                     {sending ? 'Enviando...' : 'Enviar solicitud'}
                                 </Button>
                             </div>

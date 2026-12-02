@@ -42,87 +42,48 @@ const slides: SlideData[] = [
 
 export default function HeroSlider() {
   return (
-    <>
-      <style>{`
-        .hero-swiper .swiper-button-next,
-        .hero-swiper .swiper-button-prev {
-          color: white;
-          opacity: 0.7;
-          transition: opacity 0.3s;
-        }
-        .hero-swiper .swiper-button-next:hover,
-        .hero-swiper .swiper-button-prev:hover {
-          opacity: 1;
-        }
-        .hero-swiper .swiper-button-next::after,
-        .hero-swiper .swiper-button-prev::after {
-          font-size: 2rem;
-        }
-        .hero-swiper .swiper-pagination-bullet {
-          background: white;
-          opacity: 0.5;
-          transition: opacity 0.3s, transform 0.3s;
-        }
-        .hero-swiper .swiper-pagination-bullet-active {
-          background: #e11d48;
-          opacity: 1;
-          transform: scale(1.2);
-        }
-        @media (min-width: 640px) {
-          .hero-swiper .swiper-button-next::after,
-          .hero-swiper .swiper-button-prev::after {
-            font-size: 2.5rem;
-          }
-        }
-        @media (max-width: 639px) {
-          .hero-swiper .swiper-button-next,
-          .hero-swiper .swiper-button-prev {
-            display: none;
-          }
-        }
-      `}</style>
-      <Swiper
-        modules={[Autoplay, Navigation, Pagination]}
-        autoplay={{ delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true }}
-        loop
-        speed={700}
-        navigation
-        pagination={{ clickable: true }}
-        aria-label="Slider principal"
-        className="hero-swiper h-[60vh] sm:h-[80vh] xl:h-[calc(100dvh-64px)] w-full"
-      >
-        {slides.map((slide, i) => (
-          <SwiperSlide key={i} aria-roledescription="slide">
-            <div className="relative w-full h-full">
-              <Image
-                src={slide.image}
-                alt={slide.title}
-                fill
-                className="object-cover"
-                priority={i === 0}
-                sizes="100vw"
-                quality={85}
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-transparent" />
-              <div className="absolute inset-0 flex items-center px-6 sm:px-12 lg:px-24">
-                <div className="max-w-xl">
-                  <h2 className="text-2xl sm:text-3xl lg:text-5xl font-bold text-white mb-4 drop-shadow-lg leading-tight">
-                    {slide.title}
-                  </h2>
-                  <p className="text-sm sm:text-base lg:text-lg text-white/90 mb-6 drop-shadow-md leading-relaxed">
-                    {slide.subtitle}
-                  </p>
-                  <Link href={slide.href}>
-                    <Button size="lg" className="bg-rose-600 hover:bg-rose-700 text-white rounded-full px-8 text-base">
-                      {slide.cta}
-                    </Button>
-                  </Link>
-                </div>
+    <Swiper
+      modules={[Autoplay, Navigation, Pagination]}
+      autoplay={{ delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true }}
+      loop
+      speed={700}
+      navigation
+      pagination={{ clickable: true }}
+      aria-label="Slider principal"
+      className="hero-swiper h-[60vh] sm:h-[80vh] xl:h-[calc(100dvh-64px)] w-full"
+    >
+      {slides.map((slide, i) => (
+        <SwiperSlide key={i} aria-roledescription="slide">
+          <div className="relative w-full h-full">
+            <Image
+              src={slide.image}
+              alt={slide.title}
+              fill
+              className="object-cover"
+              priority={i === 0}
+              sizes="100vw"
+              quality={85}
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#2e0f14]/85 via-[#4a1420]/50 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#2e0f14]/55 to-transparent" />
+            <div className="absolute inset-0 flex items-center px-6 sm:px-12 lg:px-24">
+              <div className="max-w-xl">
+                <h2 className="text-2xl sm:text-3xl lg:text-5xl font-bold text-cream mb-4 drop-shadow-lg leading-tight text-balance">
+                  {slide.title}
+                </h2>
+                <p className="text-sm sm:text-base lg:text-lg text-cream/90 mb-6 drop-shadow-md leading-relaxed">
+                  {slide.subtitle}
+                </p>
+                <Link href={slide.href}>
+                  <Button size="lg" variant="gold" className="rounded-full px-8 text-sm text-chocolate sm:text-base">
+                    {slide.cta}
+                  </Button>
+                </Link>
               </div>
             </div>
-          </SwiperSlide>
-        ))}
-      </Swiper>
-    </>
+          </div>
+        </SwiperSlide>
+      ))}
+    </Swiper>
   )
 }

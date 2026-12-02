@@ -3,7 +3,7 @@ import { CONTACT_INFO } from '@/lib/contact';
 export default function PrivacidadSeguridadPage() {
     return (
         <>
-            <h1 className="text-3xl font-bold mb-6 text-center">Política de Privacidad y Seguridad</h1>
+            <h1 className="mb-6 text-center text-3xl font-semibold text-chocolate">Política de Privacidad y Seguridad</h1>
             <div className="prose prose-sm sm:prose lg:prose-lg max-w-none">
                 <p><strong>Última actualización:</strong> [DD/MM/YYYY]</p>
 

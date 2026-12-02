@@ -45,12 +45,14 @@ export default function RegisterPage() {
     };
 
     return (
-        <div className="flex items-center justify-center py-8 sm:py-12">
-            <Card className="w-full max-w-md mx-4 sm:mx-auto">
-                <CardHeader>
-                    <CardTitle className="text-xl sm:text-2xl text-center font-bold">
+        <div className="flex items-center justify-center px-4 py-10 sm:py-16">
+            <Card className="w-full max-w-md border border-gold/20 shadow-[0_18px_50px_rgb(58_42_36/0.08)] mx-4 sm:mx-auto">
+                <CardHeader className="text-center">
+                    <p className="font-accent text-2xl text-gold-dark">Únete a Mil Sabores</p>
+                    <CardTitle className="mt-1 text-center text-2xl sm:text-3xl font-semibold text-chocolate">
                         Crear cuenta
                     </CardTitle>
+                    <span className="mx-auto mt-3 block h-px w-14 bg-gold/70" />
                 </CardHeader>
                 <CardContent>
                     <form onSubmit={handleSubmit} className="space-y-4">
@@ -166,7 +168,7 @@ export default function RegisterPage() {
                         <Button
                             type="submit"
                             disabled={isLoading || !isPasswordValid}
-                            className="w-full bg-rose-600 hover:bg-rose-700 text-white disabled:opacity-50"
+                            className="w-full"
                         >
                             {isLoading ? 'Registrando...' : 'Registrarse'}
                         </Button>
@@ -175,7 +177,7 @@ export default function RegisterPage() {
                 <CardFooter className="justify-center border-t-0 pt-0">
                     <p className="text-sm text-muted-foreground">
                         ¿Ya tienes cuenta?{' '}
-                        <Link href="/auth/login" className="text-rose-600 hover:underline font-medium">
+                        <Link href="/auth/login" className="text-wine hover:underline font-medium">
                             Inicia sesión
                         </Link>
                     </p>

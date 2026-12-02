@@ -74,22 +74,22 @@ function CheckoutCancelContent() {
 
     return (
         <div className="text-center py-8">
-            <div className="w-20 h-20 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                <XCircle className="w-10 h-10 text-amber-600" />
+            <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-blush/60">
+                <XCircle className="h-10 w-10 text-gold-dark" />
             </div>
-            <h1 className="text-2xl font-bold mb-2">Pago cancelado</h1>
-            <p className="text-gray-500 mb-2">
+            <h1 className="mb-2 text-2xl font-semibold text-chocolate">Pago cancelado</h1>
+            <p className="mb-2 text-muted-foreground">
                 No se realizó ningún cobro. Tu pedido{numeroQuery ? ` ${numeroQuery}` : ''} quedó
                 pendiente y puedes reintentar el pago.
             </p>
             {total !== null && (
-                <p className="text-sm text-gray-500 mb-6">
-                    Total a pagar: <strong>${total.toLocaleString('es-CL')}</strong>
+                <p className="mb-6 text-sm text-muted-foreground">
+                    Total a pagar: <strong className="text-wine">${total.toLocaleString('es-CL')}</strong>
                 </p>
             )}
 
             {error && (
-                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm max-w-md mx-auto mb-6 flex items-start gap-2 text-left">
+                <div className="mx-auto mb-6 flex max-w-md items-start gap-2 rounded-xl border border-destructive/20 bg-destructive/10 px-4 py-3 text-left text-sm text-destructive">
                     <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
                     <span>{error}</span>
                 </div>
@@ -100,7 +100,6 @@ function CheckoutCancelContent() {
                     <Button
                         onClick={handleRetry}
                         disabled={retrying}
-                        className="bg-rose-600 hover:bg-rose-700"
                     >
                         {retrying ? (
                             <>

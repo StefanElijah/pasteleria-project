@@ -57,7 +57,7 @@ export default function ProfilePage() {
 
     return (
         <div>
-            <h2 className="text-xl font-bold mb-6">Mi perfil</h2>
+            <h2 className="mb-6 text-xl font-semibold text-chocolate">Mi perfil</h2>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                 <Card>
                     <CardHeader>
@@ -71,7 +71,7 @@ export default function ProfilePage() {
                                     {...register('primerNombre')}
                                     onBlur={(e) => setValue('primerNombre', toTitleCase(e.target.value), { shouldValidate: true, shouldDirty: true })}
                                 />
-                                {errors.primerNombre && <p className="text-red-500 text-xs mt-1">{errors.primerNombre.message}</p>}
+                                {errors.primerNombre && <p className="text-destructive text-xs mt-1">{errors.primerNombre.message}</p>}
                             </div>
                             <div>
                                 <label className="block text-sm font-medium mb-1">Segundo nombre</label>
@@ -86,7 +86,7 @@ export default function ProfilePage() {
                                     {...register('primerApellido')}
                                     onBlur={(e) => setValue('primerApellido', toTitleCase(e.target.value), { shouldValidate: true, shouldDirty: true })}
                                 />
-                                {errors.primerApellido && <p className="text-red-500 text-xs mt-1">{errors.primerApellido.message}</p>}
+                                {errors.primerApellido && <p className="text-destructive text-xs mt-1">{errors.primerApellido.message}</p>}
                             </div>
                             <div>
                                 <label className="block text-sm font-medium mb-1">Segundo apellido</label>
@@ -124,7 +124,7 @@ export default function ProfilePage() {
                 </Card>
 
                 <div className="flex justify-end">
-                    <Button type="submit" disabled={isSubmitting} className="bg-rose-600 hover:bg-rose-700">
+                    <Button type="submit" disabled={isSubmitting} className="bg-primary hover:bg-primary/90">
                         {isSubmitting ? 'Guardando...' : 'Guardar cambios'}
                     </Button>
                 </div>
