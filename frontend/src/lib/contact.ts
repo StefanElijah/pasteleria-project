@@ -1,3 +1,14 @@
+export const CONTACT_REASONS = [
+  'Pedido o reserva',
+  'Producto personalizado',
+  'Envío y entrega',
+  'Devolución o reembolso',
+  'Facturación',
+  'Otro',
+] as const;
+
+export type ContactReason = (typeof CONTACT_REASONS)[number];
+
 export const CONTACT_INFO = {
   phoneDisplay: '+56 9 1234 5678',
   phoneE164: '+56912345678',

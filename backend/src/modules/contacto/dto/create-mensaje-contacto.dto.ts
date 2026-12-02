@@ -2,12 +2,14 @@ import {
   Equals,
   IsBoolean,
   IsEmail,
+  IsIn,
   IsOptional,
   IsString,
   Matches,
   MaxLength,
   MinLength,
 } from 'class-validator';
+import { CONTACT_REASONS } from '../contacto.constants';
 
 export class CreateMensajeContactoDto {
   @IsString()
@@ -28,10 +30,10 @@ export class CreateMensajeContactoDto {
   })
   telefono?: string;
 
-  @IsOptional()
-  @IsString()
-  @MaxLength(150, { message: 'El asunto no puede superar 150 caracteres' })
-  asunto?: string;
+  @IsIn(CONTACT_REASONS, {
+    message: 'Debes seleccionar un motivo de contacto válido',
+  })
+  asunto!: string;
 
   @IsString()
   @MinLength(10, { message: 'El mensaje debe tener al menos 10 caracteres' })

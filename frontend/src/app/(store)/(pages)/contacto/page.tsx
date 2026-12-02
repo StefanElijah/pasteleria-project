@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+
+import { type ElementType, useState } from 'react';
 import Link from 'next/link';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -8,18 +9,28 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { toast } from 'sonner';
 import {
     CheckCircle2,
+    Clock3,
     Loader2,
     Mail,
     MapPin,
     Phone,
     Send,
+    ShieldCheck,
 } from 'lucide-react';
 import { FaInstagram, FaWhatsapp } from 'react-icons/fa';
 import api from '@/lib/axios';
-import { CONTACT_INFO } from '@/lib/contact';
+import { CONTACT_INFO, CONTACT_REASONS } from '@/lib/contact';
+import WhatsAppFloat from '@/components/contact/WhatsAppFloat';
 
 const contactSchema = z.object({
     nombre: z
@@ -34,9 +45,11 @@ const contactSchema = z.object({
         .or(z.literal('')),
     asunto: z
         .string()
-        .max(150, 'El asunto no puede superar 150 caracteres')
-        .optional()
-        .or(z.literal('')),
+        .min(1, 'Debes seleccionar un motivo de contacto')
+        .max(150, 'El motivo no puede superar 150 caracteres')
+        .refine((value) => (CONTACT_REASONS as readonly string[]).includes(value), {
+            message: 'Selecciona un motivo de contacto válido',
+        }),
     mensaje: z
         .string()
         .min(10, 'El mensaje debe tener al menos 10 caracteres')
@@ -44,7 +57,7 @@ const contactSchema = z.object({
     aceptaPrivacidad: z
         .boolean()
         .refine((value) => value === true, 'Debes aceptar la política de privacidad'),
-    website: z.string().optional(), // honeypot
+    website: z.string().optional(),
 });
 
 type ContactForm = z.infer<typeof contactSchema>;
@@ -56,9 +69,50 @@ function makeIdempotencyKey() {
     return `${Date.now()}-${Math.random()}`;
 }
 
+interface ContactCardProps {
+    href: string;
+    icon: ElementType;
+    title: string;
+    value: string;
+    hint: string;
+    accent: string;
+    external?: boolean;
+}
+
+function ContactCard({
+    href,
+    icon: Icon,
+    title,
+    value,
+    hint,
+    accent,
+    external,
+}: ContactCardProps) {
+    return (
+        <a
+            href={href}
+            target={external ? '_blank' : undefined}
+            rel={external ? 'noopener noreferrer' : undefined}
+            className="group flex flex-col rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-rose-200 hover:shadow-md"
+        >
+            <div className={`mb-4 flex h-12 w-12 items-center justify-center rounded-xl ${accent}`}>
+                <Icon className="h-6 w-6" />
+            </div>
+            <p className="text-sm font-semibold text-gray-900">{title}</p>
+            <p className="mt-1 text-sm text-gray-600">{value}</p>
+            <p className="mt-3 text-xs font-medium text-gray-400 transition group-hover:text-rose-500">
+                {hint}
+            </p>
+        </a>
+    );
+}
+
 export default function ContactoPage() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [enviado, setEnviado] = useState(false);
+    const [ultimoEnvio, setUltimoEnvio] = useState<{ nombre: string; email: string } | null>(
+        null,
+    );
     const [errorEnvio, setErrorEnvio] = useState('');
     const [idempotencyKey, setIdempotencyKey] = useState(makeIdempotencyKey);
     const {
@@ -82,6 +136,7 @@ export default function ContactoPage() {
     });
 
     const mensajeLength = watch('mensaje')?.length || 0;
+    const motivoSeleccionado = watch('asunto');
 
     const onSubmit = async (data: ContactForm) => {
         setIsSubmitting(true);
@@ -94,18 +149,29 @@ export default function ContactoPage() {
                 },
             });
 
+            setUltimoEnvio({ nombre: data.nombre, email: data.email });
             setEnviado(true);
             setIdempotencyKey(makeIdempotencyKey());
             reset();
+
             toast.success('Mensaje enviado', {
                 description: '¡Gracias por contactarnos! Te responderemos pronto.',
             });
-        } catch (error: any) {
-            const status = error?.response?.status;
+        } catch (error: unknown) {
+            const response = (
+                error as {
+                    response?: {
+                        status?: number;
+                        data?: { message?: string | string[] };
+                    };
+                }
+            )?.response;
+            const status = response?.status;
+            const apiMessage = response?.data?.message;
             const message =
                 status === 429
                     ? 'Demasiados intentos. Espera un minuto y vuelve a intentarlo.'
-                    : error?.response?.data?.message ||
+                    : apiMessage ||
                       'No pudimos enviar tu mensaje. Intenta nuevamente o escríbenos por correo.';
             setErrorEnvio(Array.isArray(message) ? message.join('. ') : message);
         } finally {
@@ -113,260 +179,406 @@ export default function ContactoPage() {
         }
     };
 
+    const enviarOtro = () => {
+        setEnviado(false);
+        setUltimoEnvio(null);
+        setErrorEnvio('');
+        setIdempotencyKey(makeIdempotencyKey());
+        reset();
+    };
+
     return (
-        <div className="container mx-auto py-12 px-4 sm:px-8 md:px-16 lg:px-24 xl:px-28 2xl:px-32 max-w-5xl">
-            <div className="text-center mb-8">
-                <h1 className="text-4xl font-bold text-rose-600 mb-2">Pastelería Mil Sabores</h1>
-                <p className="text-gray-600 text-lg">Contáctanos para más información</p>
-            </div>
+        <div className="bg-gradient-to-b from-rose-50 via-white to-white">
+            <div className="container mx-auto max-w-6xl px-4 py-10 sm:px-8 md:py-14 lg:px-12">
+                {/* Hero */}
+                <section className="mx-auto mb-10 max-w-3xl text-center md:mb-12">
+                    <span className="inline-flex items-center rounded-full border border-rose-200 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wider text-rose-600 shadow-sm">
+                        Contacto
+                    </span>
+                    <h1 className="mt-4 text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl">
+                        Hablemos de tu próximo pedido
+                    </h1>
+                    <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-gray-600 sm:text-lg">
+                        Cuéntanos qué necesitas y te responderemos a la brevedad. Si prefieres
+                        algo más directo, también puedes escribirnos por WhatsApp.
+                    </p>
+                    <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-gray-600 sm:text-sm">
+                        <span className="inline-flex items-center gap-2 rounded-full border border-rose-100 bg-white px-3 py-1.5 shadow-sm">
+                            <Clock3 className="h-4 w-4 text-rose-500" />
+                            Respondemos en menos de 24 h
+                        </span>
+                        <span className="inline-flex items-center gap-2 rounded-full border border-rose-100 bg-white px-3 py-1.5 shadow-sm">
+                            <ShieldCheck className="h-4 w-4 text-rose-500" />
+                            {CONTACT_INFO.schedule}
+                        </span>
+                    </div>
+                </section>
 
-            <div className="grid md:grid-cols-2 gap-8">
-                {/* Formulario */}
-                <div className="bg-white rounded-lg shadow-md p-6">
-                    <h2 className="text-2xl font-semibold mb-4">Envíanos un mensaje</h2>
-
-                    {enviado ? (
-                        <div className="text-center py-10">
-                            <div className="mx-auto w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mb-4">
-                                <CheckCircle2 className="w-9 h-9 text-green-600" />
-                            </div>
-                            <h3 className="text-xl font-semibold mb-2">¡Mensaje enviado!</h3>
-                            <p className="text-gray-600 mb-6">
-                                Recibimos tu consulta. Te responderemos a la brevedad.
-                            </p>
-                            <Button variant="outline" onClick={() => setEnviado(false)}>
-                                Enviar otro mensaje
-                            </Button>
-                        </div>
-                    ) : (
-                        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-                            <div className="hidden" aria-hidden="true">
-                                <label htmlFor="website">No completar</label>
-                                <Input
-                                    id="website"
-                                    {...register('website')}
-                                    tabIndex={-1}
-                                    autoComplete="off"
-                                />
-                            </div>
-
-                            <div>
-                                <label className="block text-sm font-medium mb-1" htmlFor="nombre">
-                                    Nombre completo *
-                                </label>
-                                <Input
-                                    id="nombre"
-                                    {...register('nombre')}
-                                    placeholder="Tu nombre"
-                                    maxLength={100}
-                                    autoComplete="name"
-                                />
-                                {errors.nombre && (
-                                    <p className="text-red-500 text-sm mt-1">{errors.nombre.message}</p>
-                                )}
-                            </div>
-
-                            <div>
-                                <label className="block text-sm font-medium mb-1" htmlFor="email">
-                                    Correo electrónico *
-                                </label>
-                                <Input
-                                    id="email"
-                                    {...register('email')}
-                                    placeholder="tu@correo.cl"
-                                    type="email"
-                                    maxLength={254}
-                                    autoComplete="email"
-                                />
-                                {errors.email && (
-                                    <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
-                                )}
-                            </div>
-
-                            <div className="grid sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label className="block text-sm font-medium mb-1" htmlFor="telefono">
-                                        Teléfono (opcional)
-                                    </label>
-                                    <Input
-                                        id="telefono"
-                                        {...register('telefono')}
-                                        placeholder="+56 9 1234 5678"
-                                        type="tel"
-                                        maxLength={30}
-                                        autoComplete="tel"
-                                    />
-                                    {errors.telefono && (
-                                        <p className="text-red-500 text-sm mt-1">
-                                            {errors.telefono.message}
-                                        </p>
-                                    )}
+                {/* Formulario protagonista */}
+                <section className="mx-auto max-w-4xl">
+                    <div className="rounded-3xl border border-rose-100 bg-white p-6 shadow-xl shadow-rose-100/40 sm:p-8 md:p-10">
+                        {enviado ? (
+                            <div className="py-10 text-center" role="status" aria-live="polite">
+                                <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-green-100">
+                                    <CheckCircle2 className="h-11 w-11 text-green-600" />
                                 </div>
-                                <div>
-                                    <label className="block text-sm font-medium mb-1" htmlFor="asunto">
-                                        Asunto (opcional)
-                                    </label>
-                                    <Input
-                                        id="asunto"
-                                        {...register('asunto')}
-                                        placeholder="¿En qué podemos ayudarte?"
-                                        maxLength={150}
-                                    />
-                                    {errors.asunto && (
-                                        <p className="text-red-500 text-sm mt-1">
-                                            {errors.asunto.message}
-                                        </p>
-                                    )}
-                                </div>
-                            </div>
-
-                            <div>
-                                <label className="block text-sm font-medium mb-1" htmlFor="mensaje">
-                                    Mensaje *
-                                </label>
-                                <Textarea
-                                    id="mensaje"
-                                    {...register('mensaje')}
-                                    placeholder="Escribe tu mensaje..."
-                                    rows={6}
-                                    maxLength={5000}
-                                />
-                                <div className="flex justify-between mt-1">
-                                    {errors.mensaje ? (
-                                        <p className="text-red-500 text-sm">
-                                            {errors.mensaje.message}
-                                        </p>
-                                    ) : (
-                                        <span />
-                                    )}
-                                    <span className="text-xs text-gray-400">
-                                        {mensajeLength}/5000
-                                    </span>
-                                </div>
-                            </div>
-
-                            <div>
-                                <div className="flex items-start gap-3">
-                                    <Controller
-                                        control={control}
-                                        name="aceptaPrivacidad"
-                                        render={({ field }) => (
-                                            <Checkbox
-                                                id="aceptaPrivacidad"
-                                                checked={field.value}
-                                                onCheckedChange={(checked) =>
-                                                    field.onChange(checked === true)
-                                                }
-                                                className="mt-0.5"
-                                            />
-                                        )}
-                                    />
-                                    <label
-                                        htmlFor="aceptaPrivacidad"
-                                        className="text-sm text-gray-600 leading-snug"
+                                <h2 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+                                    ¡Mensaje enviado!
+                                </h2>
+                                <p className="mx-auto mt-3 max-w-md text-gray-600">
+                                    {ultimoEnvio
+                                        ? `Gracias, ${ultimoEnvio.nombre}. Te responderemos a ${ultimoEnvio.email} a la brevedad.`
+                                        : 'Gracias por contactarnos. Te responderemos a la brevedad.'}
+                                </p>
+                                <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+                                    <Button
+                                        onClick={enviarOtro}
+                                        className="bg-rose-600 hover:bg-rose-700"
                                     >
-                                        Acepto la{' '}
-                                        <Link
-                                            href="/privacidad-y-seguridad"
-                                            className="text-rose-600 underline underline-offset-2"
+                                        Enviar otro mensaje
+                                    </Button>
+                                    <Button asChild variant="outline">
+                                        <a
+                                            href={CONTACT_INFO.whatsappUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
                                         >
-                                            política de privacidad
-                                        </Link>{' '}
-                                        y el tratamiento de mis datos para responder esta consulta.
-                                    </label>
+                                            <FaWhatsapp className="mr-2 h-4 w-4 text-green-600" />
+                                            Escribir por WhatsApp
+                                        </a>
+                                    </Button>
                                 </div>
-                                {errors.aceptaPrivacidad && (
-                                    <p className="text-red-500 text-sm mt-1">
-                                        {errors.aceptaPrivacidad.message}
-                                    </p>
-                                )}
                             </div>
-
-                            {errorEnvio && (
-                                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
-                                    {errorEnvio}{' '}
-                                    <a
-                                        href={`mailto:${CONTACT_INFO.email}`}
-                                        className="underline font-medium"
-                                    >
-                                        Escribir por correo
-                                    </a>
+                        ) : (
+                            <>
+                                <div className="mb-6 flex flex-col justify-between gap-2 border-b border-gray-100 pb-5 sm:flex-row sm:items-end">
+                                    <div>
+                                        <h2 className="text-2xl font-bold text-gray-900">
+                                            Envíanos un mensaje
+                                        </h2>
+                                        <p className="mt-1 text-sm text-gray-500">
+                                            Completa el formulario y te responderemos a la
+                                            brevedad.
+                                        </p>
+                                    </div>
+                                    <p className="text-xs text-gray-400">
+                                        Los campos con <span className="text-rose-500">*</span>{' '}
+                                        son obligatorios
+                                    </p>
                                 </div>
-                            )}
 
-                            <Button type="submit" disabled={isSubmitting} className="w-full">
-                                {isSubmitting ? (
-                                    <>
-                                        <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Enviando...
-                                    </>
-                                ) : (
-                                    <>
-                                        <Send className="w-4 h-4 mr-2" /> Enviar mensaje
-                                    </>
-                                )}
-                            </Button>
-                        </form>
-                    )}
-                </div>
+                                <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+                                    <div className="hidden" aria-hidden="true">
+                                        <label htmlFor="website">No completar</label>
+                                        <Input
+                                            id="website"
+                                            {...register('website')}
+                                            tabIndex={-1}
+                                            autoComplete="off"
+                                        />
+                                    </div>
 
-                {/* Información de contacto */}
-                <div className="bg-gray-50 rounded-lg shadow-md p-6">
-                    <h2 className="text-2xl font-semibold mb-4">Información de contacto</h2>
-                    <div className="space-y-4">
-                        <a
-                            href={`tel:${CONTACT_INFO.phoneE164}`}
-                            className="flex items-center gap-3 hover:text-rose-600 transition-colors"
-                        >
-                            <Phone className="w-5 h-5 text-rose-600" />
-                            <span>{CONTACT_INFO.phoneDisplay}</span>
-                        </a>
-                        <a
+                                    <div className="grid gap-5 sm:grid-cols-2">
+                                        <div>
+                                            <label
+                                                className="mb-1.5 block text-sm font-medium text-gray-700"
+                                                htmlFor="nombre"
+                                            >
+                                                Nombre completo <span className="text-rose-500">*</span>
+                                            </label>
+                                            <Input
+                                                id="nombre"
+                                                {...register('nombre')}
+                                                placeholder="Tu nombre"
+                                                maxLength={100}
+                                                autoComplete="name"
+                                                aria-invalid={!!errors.nombre}
+                                            />
+                                            {errors.nombre && (
+                                                <p className="mt-1 text-sm text-red-500">
+                                                    {errors.nombre.message}
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        <div>
+                                            <label
+                                                className="mb-1.5 block text-sm font-medium text-gray-700"
+                                                htmlFor="email"
+                                            >
+                                                Correo electrónico{' '}
+                                                <span className="text-rose-500">*</span>
+                                            </label>
+                                            <Input
+                                                id="email"
+                                                {...register('email')}
+                                                placeholder="tu@correo.cl"
+                                                type="email"
+                                                maxLength={254}
+                                                autoComplete="email"
+                                                aria-invalid={!!errors.email}
+                                            />
+                                            {errors.email && (
+                                                <p className="mt-1 text-sm text-red-500">
+                                                    {errors.email.message}
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        <div>
+                                            <label
+                                                className="mb-1.5 block text-sm font-medium text-gray-700"
+                                                htmlFor="telefono"
+                                            >
+                                                Teléfono{' '}
+                                                <span className="font-normal text-gray-400">
+                                                    (opcional)
+                                                </span>
+                                            </label>
+                                            <Input
+                                                id="telefono"
+                                                {...register('telefono')}
+                                                placeholder="+56 9 1234 5678"
+                                                type="tel"
+                                                maxLength={30}
+                                                autoComplete="tel"
+                                            />
+                                            {errors.telefono && (
+                                                <p className="mt-1 text-sm text-red-500">
+                                                    {errors.telefono.message}
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        <div>
+                                            <label
+                                                className="mb-1.5 block text-sm font-medium text-gray-700"
+                                                htmlFor="asunto"
+                                            >
+                                                Motivo de contacto{' '}
+                                                <span className="text-rose-500">*</span>
+                                            </label>
+                                            <Controller
+                                                control={control}
+                                                name="asunto"
+                                                render={({ field }) => (
+                                                    <Select
+                                                        value={field.value}
+                                                        onValueChange={field.onChange}
+                                                    >
+                                                        <SelectTrigger
+                                                            id="asunto"
+                                                            className="w-full"
+                                                            aria-invalid={!!errors.asunto}
+                                                        >
+                                                            <SelectValue placeholder="Selecciona un motivo" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            {CONTACT_REASONS.map((motivo) => (
+                                                                <SelectItem
+                                                                    key={motivo}
+                                                                    value={motivo}
+                                                                >
+                                                                    {motivo}
+                                                                </SelectItem>
+                                                            ))}
+                                                        </SelectContent>
+                                                    </Select>
+                                                )}
+                                            />
+                                            {errors.asunto && (
+                                                <p className="mt-1 text-sm text-red-500">
+                                                    {errors.asunto.message}
+                                                </p>
+                                            )}
+                                            {motivoSeleccionado === 'Otro' &&
+                                                !errors.asunto && (
+                                                    <p className="mt-1 text-xs text-gray-400">
+                                                        Cuéntanos el motivo en el mensaje.
+                                                    </p>
+                                                )}
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label
+                                            className="mb-1.5 block text-sm font-medium text-gray-700"
+                                            htmlFor="mensaje"
+                                        >
+                                            Mensaje <span className="text-rose-500">*</span>
+                                        </label>
+                                        <Textarea
+                                            id="mensaje"
+                                            {...register('mensaje')}
+                                            placeholder="Cuéntanos qué necesitas: productos, fechas, cantidades, ocasión especial..."
+                                            rows={8}
+                                            maxLength={5000}
+                                            className="min-h-[240px] resize-y text-base md:min-h-[280px]"
+                                            aria-invalid={!!errors.mensaje}
+                                            aria-describedby="mensaje-ayuda"
+                                        />
+                                        <div className="mt-1.5 flex items-start justify-between gap-3">
+                                            <div id="mensaje-ayuda">
+                                                {errors.mensaje ? (
+                                                    <p className="text-sm text-red-500">
+                                                        {errors.mensaje.message}
+                                                    </p>
+                                                ) : (
+                                                    <p className="text-xs text-gray-400">
+                                                        Mientras más detalle nos des, mejor podremos
+                                                        ayudarte.
+                                                    </p>
+                                                )}
+                                            </div>
+                                            <span className="shrink-0 text-xs text-gray-400">
+                                                {mensajeLength}/5000
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div className="flex items-start gap-3">
+                                            <Controller
+                                                control={control}
+                                                name="aceptaPrivacidad"
+                                                render={({ field }) => (
+                                                    <Checkbox
+                                                        id="aceptaPrivacidad"
+                                                        checked={field.value}
+                                                        onCheckedChange={(checked) =>
+                                                            field.onChange(checked === true)
+                                                        }
+                                                        className="mt-0.5"
+                                                    />
+                                                )}
+                                            />
+                                            <label
+                                                htmlFor="aceptaPrivacidad"
+                                                className="text-sm leading-snug text-gray-600"
+                                            >
+                                                Acepto la{' '}
+                                                <Link
+                                                    href="/privacidad-y-seguridad"
+                                                    className="text-rose-600 underline underline-offset-2"
+                                                >
+                                                    política de privacidad
+                                                </Link>{' '}
+                                                y el tratamiento de mis datos para responder esta
+                                                consulta.
+                                            </label>
+                                        </div>
+                                        {errors.aceptaPrivacidad && (
+                                            <p className="mt-1 text-sm text-red-500">
+                                                {errors.aceptaPrivacidad.message}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    {errorEnvio && (
+                                        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                                            {errorEnvio}{' '}
+                                            <a
+                                                href={`mailto:${CONTACT_INFO.email}`}
+                                                className="font-medium underline"
+                                            >
+                                                Escribir por correo
+                                            </a>
+                                        </div>
+                                    )}
+
+                                    <div className="flex flex-col gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                                        <p className="text-xs text-gray-400">
+                                            Tus datos se usan solo para responder tu consulta.
+                                        </p>
+                                        <Button
+                                            type="submit"
+                                            size="lg"
+                                            disabled={isSubmitting}
+                                            className="w-full bg-rose-600 hover:bg-rose-700 sm:w-auto"
+                                        >
+                                            {isSubmitting ? (
+                                                <>
+                                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                    Enviando...
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <Send className="mr-2 h-4 w-4" />
+                                                    Enviar mensaje
+                                                </>
+                                            )}
+                                        </Button>
+                                    </div>
+                                </form>
+                            </>
+                        )}
+                    </div>
+                </section>
+
+                {/* Canales de contacto */}
+                <section className="mx-auto mt-14 max-w-5xl">
+                    <div className="mb-5 text-center">
+                        <h2 className="text-2xl font-bold text-gray-900">
+                            También puedes contactarnos así
+                        </h2>
+                        <p className="mt-1 text-sm text-gray-500">
+                            Elige el canal que prefieras; estamos para ayudarte.
+                        </p>
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <ContactCard
+                            href={CONTACT_INFO.whatsappUrl}
+                            icon={FaWhatsapp}
+                            title="WhatsApp"
+                            value={CONTACT_INFO.phoneDisplay}
+                            hint="Respuesta rápida →"
+                            accent="bg-green-100 text-green-700"
+                            external
+                        />
+                        <ContactCard
                             href={`mailto:${CONTACT_INFO.email}`}
-                            className="flex items-center gap-3 hover:text-rose-600 transition-colors"
-                        >
-                            <Mail className="w-5 h-5 text-rose-600" />
-                            <span>{CONTACT_INFO.email}</span>
-                        </a>
-                        <a
+                            icon={Mail}
+                            title="Correo"
+                            value={CONTACT_INFO.email}
+                            hint="Escríbenos →"
+                            accent="bg-rose-100 text-rose-700"
+                        />
+                        <ContactCard
+                            href={`tel:${CONTACT_INFO.phoneE164}`}
+                            icon={Phone}
+                            title="Teléfono"
+                            value={CONTACT_INFO.phoneDisplay}
+                            hint={CONTACT_INFO.schedule}
+                            accent="bg-blue-100 text-blue-700"
+                        />
+                        <ContactCard
                             href={CONTACT_INFO.mapsUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-3 hover:text-rose-600 transition-colors"
-                        >
-                            <MapPin className="w-5 h-5 text-rose-600" />
-                            <span>{CONTACT_INFO.address}</span>
-                        </a>
+                            icon={MapPin}
+                            title="Visítanos"
+                            value={CONTACT_INFO.address}
+                            hint="Ver en Google Maps →"
+                            accent="bg-amber-100 text-amber-700"
+                            external
+                        />
+                    </div>
+
+                    <p className="mt-6 flex items-center justify-center gap-2 text-sm text-gray-500">
+                        <FaInstagram className="h-4 w-4 text-rose-500" />
+                        Síguenos en{' '}
                         <a
                             href={CONTACT_INFO.instagramUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center gap-3 hover:text-rose-600 transition-colors"
+                            className="font-medium text-rose-600 underline-offset-2 hover:underline"
                         >
-                            <FaInstagram className="w-5 h-5 text-rose-600" />
-                            <span>{CONTACT_INFO.instagramHandle}</span>
+                            {CONTACT_INFO.instagramHandle}
                         </a>
-                    </div>
-
-                    <hr className="my-6" />
-
-                    <div className="text-center">
-                        <p className="text-gray-600">Horario de atención</p>
-                        <p className="font-medium">{CONTACT_INFO.schedule}</p>
-                        <p className="text-gray-600 mt-3">
-                            ¿Tienes una solicitud especial? Escríbenos por WhatsApp.
-                        </p>
-                        <Button asChild className="mt-4 bg-green-600 hover:bg-green-700">
-                            <a
-                                href={CONTACT_INFO.whatsappUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                <FaWhatsapp className="w-5 h-5 mr-2" /> Abrir WhatsApp
-                            </a>
-                        </Button>
-                    </div>
-                </div>
+                    </p>
+                </section>
             </div>
+
+            <WhatsAppFloat />
         </div>
     );
 }
