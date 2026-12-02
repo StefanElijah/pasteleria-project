@@ -1,8 +1,9 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { FaFacebook, FaInstagram } from 'react-icons/fa';
-import { CreditCard, Wallet, DollarSign } from 'lucide-react';
+import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa';
+import { CreditCard, Wallet, DollarSign, Mail, Phone } from 'lucide-react';
+import { CONTACT_INFO } from '@/lib/contact';
 
 export default function Footer() {
     const pathname = usePathname();
@@ -18,8 +19,11 @@ export default function Footer() {
                             <a href="#" aria-label="Facebook" className="hover:text-white">
                                 <FaFacebook className="w-5 h-5" />
                             </a>
-                            <a href="https://www.instagram.com/pasteleriamilsaboresoficial/" aria-label="Instagram" className="hover:text-white">
+                            <a href={CONTACT_INFO.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="hover:text-white">
                                 <FaInstagram className="w-5 h-5" />
+                            </a>
+                            <a href={CONTACT_INFO.whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="hover:text-white">
+                                <FaWhatsapp className="w-5 h-5" />
                             </a>
                         </div>
                     </div>
@@ -53,9 +57,17 @@ export default function Footer() {
                     {/* Contacto y métodos de pago */}
                     <div>
                         <h5 className="text-white text-lg font-semibold mb-4">Contacto</h5>
-                        <p className="text-sm flex items-center gap-2">
-                            📍 Calle Principal 123, Santiago
-                        </p>
+                        <div className="space-y-2 text-sm">
+                            <a href={CONTACT_INFO.mapsUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-white">
+                                📍 {CONTACT_INFO.address}
+                            </a>
+                            <a href={`tel:${CONTACT_INFO.phoneE164}`} className="flex items-center gap-2 hover:text-white">
+                                <Phone className="w-4 h-4" /> {CONTACT_INFO.phoneDisplay}
+                            </a>
+                            <a href={`mailto:${CONTACT_INFO.email}`} className="flex items-center gap-2 hover:text-white">
+                                <Mail className="w-4 h-4" /> {CONTACT_INFO.email}
+                            </a>
+                        </div>
                         <h5 className="text-white text-lg font-semibold mt-6 mb-4">Formas de Pago</h5>
                         <div className="flex gap-3">
                             <CreditCard className="w-6 h-6" />

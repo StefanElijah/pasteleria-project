@@ -1,3 +1,5 @@
+import { CONTACT_INFO } from '@/lib/contact';
+
 export default function DevolucionReembolsoPage() {
     return (
         <>
@@ -65,9 +67,9 @@ export default function DevolucionReembolsoPage() {
 
                 <h2>10. Contacto para Reclamos</h2>
                 <p><strong>Correo electrónico:</strong> <a href="mailto:devoluciones@milsabores.cl">devoluciones@milsabores.cl</a><br />
-                    <strong>Teléfono:</strong> +56 9 1234 5678<br />
+                    <strong>Teléfono:</strong> <a href={`tel:${CONTACT_INFO.phoneE164}`}>{CONTACT_INFO.phoneDisplay}</a><br />
                     <strong>Horario de atención:</strong> Lunes a Viernes 9:00 - 18:00 hrs<br />
-                    <strong>Dirección:</strong> [Dirección completa para reclamos presenciales]</p>
+                    <strong>Dirección:</strong> {CONTACT_INFO.address}</p>
 
                 <div className="bg-blue-50 border-l-4 border-blue-500 p-4 my-4">
                     <p className="text-blue-700"><strong>Nota importante:</strong> Por la naturaleza perecedera de nuestros productos y normas de inocuidad alimentaria, los productos devueltos NO pueden ser reutilizados ni puestos nuevamente en venta. Todas las devoluciones aprobadas resultan en la destrucción segura del producto.</p>

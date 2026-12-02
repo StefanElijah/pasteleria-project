@@ -1,5 +1,6 @@
 import { FaTruck, FaMapMarkerAlt, FaClock, FaWhatsapp, FaEnvelope, FaShieldAlt, FaExclamationTriangle } from 'react-icons/fa';
 import { MdLocalShipping, MdPayment } from 'react-icons/md';
+import { CONTACT_INFO } from '@/lib/contact';
 
 export default function EntregaEnviosPage() {
     return (
@@ -159,8 +160,8 @@ export default function EntregaEnviosPage() {
             <div className="border rounded-lg p-6 text-center">
                 <h2 className="text-xl font-semibold mb-4">¿Necesitas ayuda con tu envío?</h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div><FaWhatsapp className="inline-block text-green-600 text-2xl mb-1" /><br /><strong>WhatsApp</strong><br />+56 9 1234 5678</div>
-                    <div><FaEnvelope className="inline-block text-blue-600 text-2xl mb-1" /><br /><strong>Email</strong><br />envios@milsabores.cl</div>
+                    <div><FaWhatsapp className="inline-block text-green-600 text-2xl mb-1" /><br /><strong>WhatsApp</strong><br /><a className="text-rose-600 underline underline-offset-2" href={CONTACT_INFO.whatsappUrl} target="_blank" rel="noopener noreferrer">{CONTACT_INFO.phoneDisplay}</a></div>
+                    <div><FaEnvelope className="inline-block text-blue-600 text-2xl mb-1" /><br /><strong>Email</strong><br /><a className="text-rose-600 underline underline-offset-2" href="mailto:envios@milsabores.cl">envios@milsabores.cl</a></div>
                     <div><FaClock className="inline-block text-amber-600 text-2xl mb-1" /><br /><strong>Horario</strong><br />Lunes a Sábado<br />9:00 - 21:00 hrs</div>
                 </div>
             </div>

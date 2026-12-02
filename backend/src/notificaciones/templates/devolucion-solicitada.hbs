@@ -1,0 +1,14 @@
+<h1 style="margin:0 0 8px;font-size:22px;color:#9f1239;">Solicitud de devolución recibida</h1>
+<p style="margin:0 0 16px;color:#3f3f46;">Hola {{nombre}},</p>
+<p style="margin:0 0 20px;color:#3f3f46;">Recibimos tu solicitud de devolución para el pedido <strong>{{numeroPedido}}</strong>. Nuestro equipo la revisará y te contactará.</p>
+
+<div style="background:#fafafa;border:1px solid #e4e4e7;border-radius:10px;padding:16px;margin-bottom:20px;">
+  {{#if motivo}}<p style="margin:0 0 8px;"><strong>Motivo:</strong> {{motivo}}</p>{{/if}}
+  {{#if items}}<p style="margin:0;"><strong>Productos:</strong> {{items}}</p>{{/if}}
+</div>
+
+<p style="margin:0 0 20px;">
+  <a href="{{enlacePedido}}" style="display:inline-block;background:#e11d48;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600;">Ver mi pedido</a>
+</p>
+
+<p style="margin:0;color:#71717a;font-size:13px;">Si necesitas agregar información, responde este correo o escríbenos a {{contactoEmail}}.</p>

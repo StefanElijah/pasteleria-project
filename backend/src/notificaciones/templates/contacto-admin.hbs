@@ -1,0 +1,17 @@
+<h1 style="margin:0 0 8px;font-size:22px;color:#9f1239;">Nuevo mensaje de contacto</h1>
+<p style="margin:0 0 20px;color:#52525b;">Recibiste una consulta desde el formulario web.</p>
+
+<table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
+  <tr><td style="padding:8px 0;font-weight:600;width:120px;">Nombre</td><td style="padding:8px 0;">{{nombre}}</td></tr>
+  <tr><td style="padding:8px 0;font-weight:600;">Email</td><td style="padding:8px 0;"><a href="mailto:{{email}}">{{email}}</a></td></tr>
+  {{#if telefono}}<tr><td style="padding:8px 0;font-weight:600;">Teléfono</td><td style="padding:8px 0;">{{telefono}}</td></tr>{{/if}}
+  {{#if asunto}}<tr><td style="padding:8px 0;font-weight:600;">Asunto</td><td style="padding:8px 0;">{{asunto}}</td></tr>{{/if}}
+  <tr><td style="padding:8px 0;font-weight:600;">Fecha</td><td style="padding:8px 0;">{{fecha}}</td></tr>
+</table>
+
+<div style="background:#fff1f2;border:1px solid #fecdd3;border-radius:10px;padding:16px;margin-bottom:20px;white-space:pre-wrap;">{{mensaje}}</div>
+
+<p style="margin:0;">
+  <a href="{{enlaceAdmin}}" style="display:inline-block;background:#e11d48;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600;">Ver en el panel admin</a>
+</p>
+<p style="margin:16px 0 0;color:#71717a;font-size:13px;">Puedes responder directamente a este correo; el Reply-To apunta al cliente.</p>

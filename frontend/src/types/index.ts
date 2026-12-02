@@ -229,6 +229,42 @@ export interface Devolucion {
     pedido?: { numeroPedido?: string; total?: number; estado?: string; emailDestinatario?: string };
 }
 
+export type EstadoMensajeContacto = 'NUEVO' | 'LEIDO' | 'RESPONDIDO' | 'ARCHIVADO';
+export type EstadoNotificacion = 'PENDIENTE' | 'ENVIANDO' | 'ENVIADA' | 'FALLIDA';
+
+export interface Notificacion {
+    id: string;
+    eventId: string;
+    eventType: string;
+    tipo: string;
+    aggregateType: string;
+    aggregateId: string;
+    destinatario: string;
+    asunto: string;
+    estado: EstadoNotificacion;
+    intentos: number;
+    error?: string | null;
+    providerMessageId?: string | null;
+    enviadaEn?: string | null;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export interface MensajeContacto {
+    id: string;
+    nombre: string;
+    email: string;
+    telefono?: string | null;
+    asunto?: string | null;
+    mensaje: string;
+    estado: EstadoMensajeContacto;
+    notaInterna?: string | null;
+    respondidoEn?: string | null;
+    createdAt: string;
+    updatedAt: string;
+    notificaciones?: Notificacion[];
+}
+
 export interface DashboardStats {
     kpis: {
         totalProducts: number;

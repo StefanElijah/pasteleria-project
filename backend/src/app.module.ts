@@ -22,12 +22,19 @@ import { DiscountsModule } from '@modules/discounts/discounts.module';
 import { PromocionesModule } from '@modules/promociones/promociones.module';
 import { DevolucionesModule } from '@modules/sales/devoluciones/devoluciones.module';
 import { PaymentsModule } from '@modules/payments/payments.module';
+import { ContactoModule } from './modules/contacto/contacto.module';
+import { NotificacionesModule } from './notificaciones/notificaciones.module';
+import { RabbitMQModule } from './messaging/rabbitmq/rabbitmq.module';
+import { OutboxModule } from './messaging/outbox/outbox.module';
+import { HealthModule } from './health/health.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
     RedisModule,
+    RabbitMQModule,
+    OutboxModule,
     AuthModule,
     ProductsModule,
     CategoriesModule,
@@ -48,6 +55,9 @@ import { PaymentsModule } from '@modules/payments/payments.module';
     PromocionesModule,
     DevolucionesModule,
     PaymentsModule,
+    ContactoModule,
+    NotificacionesModule,
+    HealthModule,
   ],
 })
 export class AppModule {}

@@ -22,7 +22,6 @@ export class OrdersController {
             createOrderDto,
             cartId,
             req.headers['user-agent'],
-            { clearCart: createOrderDto.metodoPago !== 'TARJETA' },
         );
     }
 

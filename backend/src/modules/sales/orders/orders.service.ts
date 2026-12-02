@@ -1,8 +1,17 @@
-import { Injectable, Inject, BadRequestException, NotFoundException, ForbiddenException } from '@nestjs/common';
+import {
+    Injectable,
+    Inject,
+    BadRequestException,
+    NotFoundException,
+    ForbiddenException,
+    Logger,
+} from '@nestjs/common';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { EstadoPago, EstadoPedido } from '@prisma/client';
 import { CartService } from '@modules/sales/cart/cart.service';
 import { LoyaltyService } from '@modules/loyalty/loyalty.service';
+import { OutboxService } from '../../../messaging/outbox/outbox.service';
+import { EVENT_TYPES } from '../../../messaging/events/event-types';
 import { toTitleCase } from '@/lib/normalize-name';
 
 const TRANSICIONES: Record<EstadoPedido, EstadoPedido[]> = {
@@ -19,13 +28,19 @@ const TRANSICIONES: Record<EstadoPedido, EstadoPedido[]> = {
 
 @Injectable()
 export class OrdersService {
+    private readonly logger = new Logger(OrdersService.name);
+
     constructor(
         @Inject('PrismaClient') private prisma: any,
         private cartService: CartService,
         private loyalty: LoyaltyService,
-    ) { }
+        private outbox: OutboxService,
+    ) {}
 
-    async calculateShipping(comunaId: string, metodoEnvio: string): Promise<{ costo: number; fechaEstimada: Date }> {
+    async calculateShipping(
+        comunaId: string,
+        metodoEnvio: string,
+    ): Promise<{ costo: number; fechaEstimada: Date }> {
         const comuna = await this.prisma.comuna.findUnique({
             where: { id: comunaId },
             include: { region: true },
@@ -34,7 +49,10 @@ export class OrdersService {
 
         let costo = 0;
         let dias = 3;
-        if (comuna.region.id === '13' || comuna.region.nombre.includes('Metropolitana')) {
+        if (
+            comuna.region.id === '13' ||
+            comuna.region.nombre.includes('Metropolitana')
+        ) {
             if (metodoEnvio === 'Chilexpress') costo = 3000;
             if (metodoEnvio === 'Starken') costo = 2500;
             dias = 1;
@@ -49,11 +67,17 @@ export class OrdersService {
         return { costo, fechaEstimada };
     }
 
-    private resolvePlataforma(plataforma?: string, userAgent?: string): 'MOBILE' | 'DESKTOP' {
+    private resolvePlataforma(
+        plataforma?: string,
+        userAgent?: string,
+    ): 'MOBILE' | 'DESKTOP' {
         const normalized = (plataforma || '').trim().toUpperCase();
-        if (normalized === 'MOBILE' || normalized === 'DESKTOP') return normalized;
+        if (normalized === 'MOBILE' || normalized === 'DESKTOP')
+            return normalized;
 
-        return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(userAgent || '')
+        return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(
+            userAgent || '',
+        )
             ? 'MOBILE'
             : 'DESKTOP';
     }
@@ -63,7 +87,6 @@ export class OrdersService {
         createOrderDto: CreateOrderDto,
         cartId?: string,
         userAgent?: string,
-        options?: { clearCart?: boolean },
     ) {
         const {
             items,
@@ -88,8 +111,12 @@ export class OrdersService {
         const plataformaFinal = this.resolvePlataforma(plataforma, userAgent);
 
         // Normalización de nombres del destinatario
-        const nombreDestinatario = toTitleCase(primerNombreDestinatario) as string;
-        const apellidoDestinatario = toTitleCase(primerApellidoDestinatario) as string;
+        const nombreDestinatario = toTitleCase(
+            primerNombreDestinatario,
+        ) as string;
+        const apellidoDestinatario = toTitleCase(
+            primerApellidoDestinatario,
+        ) as string;
 
         // 1. Determinar los items del pedido (desde el DTO o desde el carrito)
         let finalItems: Array<{ productId: string; quantity: number }> = [];
@@ -98,13 +125,16 @@ export class OrdersService {
             finalItems = items;
         } else if (cartId) {
             const cart = await this.cartService.getCart(cartId);
-            if (!cart.items.length) throw new BadRequestException('El carrito está vacío');
+            if (!cart.items.length)
+                throw new BadRequestException('El carrito está vacío');
             finalItems = cart.items.map((item: any) => ({
                 productId: item.productId,
                 quantity: item.quantity,
             }));
         } else {
-            throw new BadRequestException('No se proporcionaron items ni carrito');
+            throw new BadRequestException(
+                'No se proporcionaron items ni carrito',
+            );
         }
 
         // 2. Obtener o crear la dirección (sin regionId)
@@ -115,14 +145,20 @@ export class OrdersService {
                 where: { id: direccionId },
                 include: { comuna: true, ciudad: true },
             });
-            if (!direccionFinal) throw new NotFoundException('Dirección no encontrada');
+            if (!direccionFinal)
+                throw new NotFoundException('Dirección no encontrada');
             if (userId && direccionFinal.usuarioId !== userId) {
-                throw new BadRequestException('La dirección no pertenece al usuario');
+                throw new BadRequestException(
+                    'La dirección no pertenece al usuario',
+                );
             }
         } else if (direccion) {
             const { comunaId, ...dirData } = direccion;
-            if (dirData.calle) dirData.calle = toTitleCase(dirData.calle) as string;
-            const comuna = await this.prisma.comuna.findUnique({ where: { id: comunaId } });
+            if (dirData.calle)
+                dirData.calle = toTitleCase(dirData.calle) as string;
+            const comuna = await this.prisma.comuna.findUnique({
+                where: { id: comunaId },
+            });
             if (!comuna) throw new NotFoundException('Comuna no encontrada');
 
             // Snapshot inmutable del pedido: SIEMPRE usuarioId = null
@@ -161,11 +197,16 @@ export class OrdersService {
                 }
             }
         } else {
-            throw new BadRequestException('Debe proporcionar direccionId o direccion temporal');
+            throw new BadRequestException(
+                'Debe proporcionar direccionId o direccion temporal',
+            );
         }
 
         // 3. Calcular envío y fecha estimada (siempre desde el servidor)
-        const envioCalc = await this.calculateShipping(direccionFinal.comunaId, metodoEnvio);
+        const envioCalc = await this.calculateShipping(
+            direccionFinal.comunaId,
+            metodoEnvio,
+        );
         let envioCosto = costoEnvio ?? envioCalc.costo;
         const fechaEstimadaEntrega = envioCalc.fechaEstimada;
 
@@ -176,7 +217,10 @@ export class OrdersService {
             const product = await this.prisma.producto.findUnique({
                 where: { id: item.productId, activo: true },
             });
-            if (!product) throw new NotFoundException(`Producto ${item.productId} no encontrado`);
+            if (!product)
+                throw new NotFoundException(
+                    `Producto ${item.productId} no encontrado`,
+                );
             const unitPrice = product.precio;
             const totalItem = unitPrice * item.quantity;
             subtotal += totalItem;
@@ -198,25 +242,41 @@ export class OrdersService {
                 where: { id: descuentoId, activo: true },
                 include: { productos: true, categorias: true },
             });
-            const vigente = descuento && (!descuento.fechaFin || descuento.fechaFin >= new Date());
-            const autorizado = descuento && (!descuento.usuarioId || descuento.usuarioId === userId);
+            const vigente =
+                descuento &&
+                (!descuento.fechaFin || descuento.fechaFin >= new Date());
+            const autorizado =
+                descuento &&
+                (!descuento.usuarioId || descuento.usuarioId === userId);
             if (vigente && autorizado) {
                 let aplicable = subtotal;
                 if (descuento.objetivo === 'PRODUCTOS_ESPECIFICOS') {
-                    const ids = new Set(descuento.productos.map((p: any) => p.id));
+                    const ids = new Set(
+                        descuento.productos.map((p: any) => p.id),
+                    );
                     aplicable = orderItemsData
                         .filter((i) => ids.has(i.productoId))
                         .reduce((s, i) => s + i.total, 0);
                 } else if (descuento.objetivo === 'CATEGORIAS_ESPECIFICAS') {
-                    const prodIds = new Set(descuento.productos.map((p: any) => p.id));
-                    const catIds = new Set(descuento.categorias.map((c: any) => c.id));
+                    const prodIds = new Set(
+                        descuento.productos.map((p: any) => p.id),
+                    );
+                    const catIds = new Set(
+                        descuento.categorias.map((c: any) => c.id),
+                    );
                     const prods = await this.prisma.producto.findMany({
-                        where: { id: { in: orderItemsData.map((i) => i.productoId) } },
+                        where: {
+                            id: { in: orderItemsData.map((i) => i.productoId) },
+                        },
                         select: { id: true, categoriaId: true },
                     });
                     const elegibles = new Set(
                         prods
-                            .filter((p) => catIds.has(p.categoriaId) || prodIds.has(p.id))
+                            .filter(
+                                (p) =>
+                                    catIds.has(p.categoriaId) ||
+                                    prodIds.has(p.id),
+                            )
                             .map((p) => p.id),
                     );
                     aplicable = orderItemsData
@@ -225,17 +285,15 @@ export class OrdersService {
                 }
 
                 if (descuento.tipo === 'PORCENTAJE') {
-                    discountAmount = Math.round((aplicable * descuento.valor) / 100);
+                    discountAmount = Math.round(
+                        (aplicable * descuento.valor) / 100,
+                    );
                 } else if (descuento.tipo === 'MONTO_FIJO') {
                     discountAmount = Math.min(descuento.valor, aplicable);
                 } else if (descuento.tipo === 'ENVIO_GRATIS') {
                     envioGratis = true;
                 }
                 descuentoValidoId = descuentoId;
-                await this.prisma.descuento.update({
-                    where: { id: descuentoId },
-                    data: { contadorUso: { increment: 1 } },
-                });
             }
         }
 
@@ -245,10 +303,15 @@ export class OrdersService {
         let puntosUsados = 0;
         const puntosSolicitados = createOrderDto.puntosUsados || 0;
         if (puntosSolicitados > 0 && userId) {
-            puntosUsados = await this.loyalty.canjearPuntos(userId, puntosSolicitados, subtotal);
+            puntosUsados = await this.loyalty.canjearPuntos(
+                userId,
+                puntosSolicitados,
+                subtotal,
+            );
         }
 
-        const total = Math.max(0, subtotal - discountAmount - puntosUsados) + envioCosto;
+        const total =
+            Math.max(0, subtotal - discountAmount - puntosUsados) + envioCosto;
         const orderNumber = `ORD-${Date.now()}`;
         // Generar trackingToken solo si es un pedido de invitado (sin userId)
         const trackingToken = userId ? null : require('crypto').randomUUID();
@@ -279,7 +342,15 @@ export class OrdersService {
                     cartId: cartId || null,
                     items: { create: orderItemsData },
                 },
-                include: { items: true, direccion: { include: { comuna: { include: { region: true } }, ciudad: true } } },
+                include: {
+                    items: true,
+                    direccion: {
+                        include: {
+                            comuna: { include: { region: true } },
+                            ciudad: true,
+                        },
+                    },
+                },
             });
 
             const envio = await tx.envio.create({
@@ -301,11 +372,17 @@ export class OrdersService {
                         pedidoId: newOrder.id,
                     },
                 });
+                await tx.descuento.update({
+                    where: { id: descuentoValidoId },
+                    data: { contadorUso: { increment: 1 } },
+                });
             }
 
             // Descontar puntos canjeados (atomic, mismo tx)
             if (puntosUsados > 0 && userId) {
-                const perfil = await tx.perfilCliente.findUnique({ where: { usuarioId: userId } });
+                const perfil = await tx.perfilCliente.findUnique({
+                    where: { usuarioId: userId },
+                });
                 const nuevoSaldo = (perfil?.puntos || 0) - puntosUsados;
                 await tx.perfilCliente.upsert({
                     where: { usuarioId: userId },
@@ -324,10 +401,16 @@ export class OrdersService {
                 });
             }
 
-            // Vaciar carrito (los pagos con tarjeta lo vacían al confirmarse)
-            if (cartId && options?.clearCart !== false) {
-                await this.cartService.clearCart(cartId);
-            }
+            // El carrito se vacía de forma asíncrona e idempotente en el worker.
+            await this.outbox.enqueue(tx, {
+                eventType: EVENT_TYPES.PEDIDO_CREADO,
+                aggregateType: 'Pedido',
+                aggregateId: newOrder.id,
+                payload: {
+                    pedidoId: newOrder.id,
+                    cartId: cartId || null,
+                },
+            });
 
             return { ...newOrder, envio };
         });
@@ -341,7 +424,12 @@ export class OrdersService {
             where,
             include: {
                 items: { include: { producto: true } },
-                direccion: { include: { comuna: { include: { region: true } }, ciudad: true } },
+                direccion: {
+                    include: {
+                        comuna: { include: { region: true } },
+                        ciudad: true,
+                    },
+                },
                 envio: true,
             },
             orderBy: { createdAt: 'desc' },
@@ -350,7 +438,8 @@ export class OrdersService {
 
     private checkOwnership(order: any, userId: string, rol?: string) {
         if (rol === 'ADMIN') return;
-        if (order.usuarioId !== userId) throw new BadRequestException('No tienes permiso');
+        if (order.usuarioId !== userId)
+            throw new BadRequestException('No tienes permiso');
     }
 
     async findOne(id: string, userId: string, rol?: string) {
@@ -358,7 +447,12 @@ export class OrdersService {
             where: { id },
             include: {
                 items: { include: { producto: true } },
-                direccion: { include: { comuna: { include: { region: true } }, ciudad: true } },
+                direccion: {
+                    include: {
+                        comuna: { include: { region: true } },
+                        ciudad: true,
+                    },
+                },
                 envio: true,
                 pagos: {
                     select: {
@@ -385,7 +479,12 @@ export class OrdersService {
             where: { numeroPedido },
             include: {
                 items: { include: { producto: true } },
-                direccion: { include: { comuna: { include: { region: true } }, ciudad: true } },
+                direccion: {
+                    include: {
+                        comuna: { include: { region: true } },
+                        ciudad: true,
+                    },
+                },
                 envio: true,
             },
         });
@@ -399,7 +498,12 @@ export class OrdersService {
             where: { trackingToken: token },
             include: {
                 items: { include: { producto: true } },
-                direccion: { include: { comuna: { include: { region: true } }, ciudad: true } },
+                direccion: {
+                    include: {
+                        comuna: { include: { region: true } },
+                        ciudad: true,
+                    },
+                },
                 envio: true,
             },
         });
@@ -407,26 +511,48 @@ export class OrdersService {
         return order;
     }
 
-    async updateStatus(id: string, estado: EstadoPedido, userId: string, rol?: string) {
+    async updateStatus(
+        id: string,
+        estado: EstadoPedido,
+        userId: string,
+        rol?: string,
+    ) {
         const order = await this.findOne(id, userId, rol);
 
         // Defensa en profundidad: solo ADMIN o MODERADOR
         if (rol !== 'ADMIN' && rol !== 'MODERADOR') {
-            throw new ForbiddenException('No tienes permisos para cambiar el estado del pedido');
+            throw new ForbiddenException(
+                'No tienes permisos para cambiar el estado del pedido',
+            );
         }
 
         // Validar transición permitida
         const permitidas = TRANSICIONES[order.estado] || [];
         if (!permitidas.includes(estado)) {
             throw new BadRequestException(
-                `No se puede cambiar de ${order.estado} a ${estado}. Estados permitidos: ${permitidas.join(', ') || 'ninguno (estado final)'}`
+                `No se puede cambiar de ${order.estado} a ${estado}. Estados permitidos: ${permitidas.join(', ') || 'ninguno (estado final)'}`,
             );
         }
 
-        const updated = await this.prisma.pedido.update({
-            where: { id },
-            data: { estado },
-            include: { envio: true },
+        const updated = await this.prisma.$transaction(async (tx: any) => {
+            const actualizado = await tx.pedido.update({
+                where: { id },
+                data: { estado },
+                include: { envio: true },
+            });
+
+            await this.outbox.enqueue(tx, {
+                eventType: EVENT_TYPES.PEDIDO_ESTADO_CAMBIADO,
+                aggregateType: 'Pedido',
+                aggregateId: id,
+                payload: {
+                    pedidoId: id,
+                    estadoAnterior: order.estado,
+                    estadoNuevo: estado,
+                },
+            });
+
+            return actualizado;
         });
 
         // Efectos de fidelidad según el nuevo estado
@@ -435,7 +561,11 @@ export class OrdersService {
                 await this.loyalty.otorgarPuntos(id);
             } else if (estado === 'CANCELADO' || estado === 'DEVUELTO') {
                 // Revertir puntos ganados (si estaban otorgados)
-                await this.loyalty.revertirPuntos(id, order.subtotal, order.subtotal);
+                await this.loyalty.revertirPuntos(
+                    id,
+                    order.subtotal,
+                    order.subtotal,
+                );
                 // Devolver puntos usados en la compra
                 if (order.puntosUsados > 0 && order.usuarioId) {
                     await this.loyalty.reintegrarPuntos(
@@ -444,11 +574,16 @@ export class OrdersService {
                         `Devolución de puntos por pedido ${order.numeroPedido} (${estado})`,
                         order.id,
                     );
-                    await this.prisma.pedido.update({ where: { id }, data: { puntosUsados: 0 } });
+                    await this.prisma.pedido.update({
+                        where: { id },
+                        data: { puntosUsados: 0 },
+                    });
                 }
             }
-        } catch {
-            // No bloquear el cambio de estado si falla la lógica de fidelidad
+        } catch (error: any) {
+            this.logger.error(
+                `No se pudieron aplicar efectos de fidelidad al pedido ${id}: ${error?.message || error}`,
+            );
         }
 
         return updated;
@@ -461,13 +596,17 @@ export class OrdersService {
         rol?: string,
     ) {
         if (rol !== 'ADMIN' && rol !== 'MODERADOR') {
-            throw new ForbiddenException('No tienes permisos para cambiar el estado del pago');
+            throw new ForbiddenException(
+                'No tienes permisos para cambiar el estado del pago',
+            );
         }
 
         const order = await this.findOne(id, userId, rol);
 
         if (estadoPago !== 'PAGADO') {
-            throw new BadRequestException('Solo se puede marcar un pago manual como PAGADO');
+            throw new BadRequestException(
+                'Solo se puede marcar un pago manual como PAGADO',
+            );
         }
 
         if (order.metodoPago === 'TARJETA') {

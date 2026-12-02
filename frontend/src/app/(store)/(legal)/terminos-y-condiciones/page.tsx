@@ -1,3 +1,5 @@
+import { CONTACT_INFO } from '@/lib/contact';
+
 export default function TerminosCondicionesPage() {
     return (
         <>
@@ -8,8 +10,8 @@ export default function TerminosCondicionesPage() {
                 <h2>1. Identificación</h2>
                 <p><strong>Empresa:</strong> Pastelería Mil Sabores<br />
                     <strong>RUT:</strong> [RUT]<br />
-                    <strong>Correo:</strong> <a href="mailto:email@milsabores.cl">email@milsabores.cl</a><br />
-                    <strong>Dirección:</strong> [Dirección completa]</p>
+                    <strong>Correo:</strong> <a href={`mailto:${CONTACT_INFO.email}`}>{CONTACT_INFO.email}</a><br />
+                    <strong>Dirección:</strong> {CONTACT_INFO.address}</p>
 
                 <h2>2. Aceptación</h2>
                 <p>Al usar este sitio y realizar una reserva o compra, aceptas estos Términos y Condiciones.</p>
@@ -30,7 +32,7 @@ export default function TerminosCondicionesPage() {
                 <p>En compras a distancia, tienes derecho a retractarte en 10 días desde la recepción del producto, salvo excepciones por la naturaleza del bien (p. ej. productos perecibles o personalizados). Para más detalle revisa nuestra política de devoluciones.</p>
 
                 <h2>8. Devoluciones y garantía</h2>
-                <p>Si el producto tiene defecto, contacta a <a href="mailto:email@milsabores.cl">email@milsabores.cl</a> con fotos y número de pedido. La garantía legal permite exigir reparación, cambio o devolución conforme a la ley.</p>
+                <p>Si el producto tiene defecto, contacta a <a href={`mailto:${CONTACT_INFO.email}`}>{CONTACT_INFO.email}</a> con fotos y número de pedido. La garantía legal permite exigir reparación, cambio o devolución conforme a la ley.</p>
 
                 <h2>9. Protección de datos</h2>
                 <p>Tratamos tus datos conforme a la Ley N° 19.628. Revisa nuestra Política de Privacidad para más información.</p>

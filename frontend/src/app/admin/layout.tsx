@@ -17,6 +17,8 @@ import {
     Ticket,
     Sparkles,
     RotateCcw,
+    Inbox,
+    MailWarning,
 } from 'lucide-react';
 
 function getInitials(user: any): string {
@@ -48,6 +50,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         { href: '/admin/categories', label: 'Categorías', icon: Tag },
         { href: '/admin/orders', label: 'Pedidos', icon: ShoppingCart },
         { href: '/admin/envios', label: 'Envíos', icon: Truck },
+        { href: '/admin/mensajes', label: 'Mensajes', icon: Inbox },
+        { href: '/admin/notificaciones', label: 'Notificaciones', icon: MailWarning },
         { href: '/admin/cupones', label: 'Cupones', icon: Ticket },
         { href: '/admin/promos', label: 'Promos', icon: Sparkles },
         { href: '/admin/devoluciones', label: 'Devoluciones', icon: RotateCcw },

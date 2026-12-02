@@ -81,11 +81,11 @@ enum ProveedorPago {
 // ==========================================
 
 model Usuario {
-  id       String        @id @default(cuid())
-  email    String        @unique
-  password String
-  telefono String?
-  avatar   String?
+  id              String        @id @default(cuid())
+  email           String        @unique
+  password        String
+  telefono        String?
+  avatar          String?
   rol             RolUsuario    @default(CLIENTE)
   estado          EstadoUsuario @default(ACTIVO)
   emailVerificado Boolean       @default(false)
@@ -100,12 +100,12 @@ model Usuario {
   updatedAt DateTime @updatedAt
 
   // Relaciones
-  perfilStaff   PerfilStaff?
-  perfilCliente PerfilCliente?
-  pedidos       Pedido[]
-  direcciones   Direccion[]
-  descuentosUsos DescuentoUso[]
-  borradores    PedidoBorrador[]
+  perfilStaff       PerfilStaff?
+  perfilCliente     PerfilCliente?
+  pedidos           Pedido[]
+  direcciones       Direccion[]
+  descuentosUsos    DescuentoUso[]
+  borradores        PedidoBorrador[]
   descuentos        Descuento[]
   movimientosPuntos MovimientoPuntos[]
 
@@ -147,12 +147,12 @@ model Categoria {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  padreId String?
-  padre   Categoria?  @relation("CategoriaSubcategorias", fields: [padreId], references: [id])
+  padreId       String?
+  padre         Categoria?  @relation("CategoriaSubcategorias", fields: [padreId], references: [id])
   subcategorias Categoria[] @relation("CategoriaSubcategorias")
 
-  productos  Producto[]
-  descuentos Descuento[]
+  productos   Producto[]
+  descuentos  Descuento[]
   promociones PromocionPuntos[]
 
   @@index([slug])
@@ -177,7 +177,7 @@ model Producto {
   updatedAt         DateTime @updatedAt
 
   categoriaId String
-  categoria   Categoria    @relation(fields: [categoriaId], references: [id])
+  categoria   Categoria         @relation(fields: [categoriaId], references: [id])
   itemsPedido ItemPedido[]
   descuentos  Descuento[]
   promociones PromocionPuntos[]
@@ -335,9 +335,9 @@ model Pedido {
   updatedAt    DateTime     @updatedAt
 
   // Campos agregados para Pasarelas de Pago externas
-  transaccionId   String?     @unique
+  transaccionId   String?    @unique
   comprobantePago String?
-  estadoPago      EstadoPago  @default(PENDIENTE)
+  estadoPago      EstadoPago @default(PENDIENTE)
   pagadoEn        DateTime?
   cartId          String? // Carrito de Redis a vaciar cuando el pago se confirme
 
@@ -357,8 +357,8 @@ model Pedido {
   descuentoId String?
   descuento   Descuento? @relation(fields: [descuentoId], references: [id])
 
-  items ItemPedido[]
-  envio Envio?
+  items          ItemPedido[]
+  envio          Envio?
   descuentosUsos DescuentoUso[]
 
   // Token único para que un invitado pueda consultar su pedido sin login
@@ -440,15 +440,15 @@ model ItemPedido {
 }
 
 model Envio {
-  id                   String    @id @default(cuid())
+  id                   String       @id @default(cuid())
   numeroTracking       String?
   metodoEnvio          String
   empresaLogistica     String?
   fechaEstimadaEntrega DateTime
   fechaEntregada       DateTime?
   estadoEnvio          EstadoPedido @default(PENDIENTE)
-  createdAt            DateTime  @default(now())
-  updatedAt            DateTime  @updatedAt
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
 
   pedidoId String @unique
   pedido   Pedido @relation(fields: [pedidoId], references: [id])
@@ -571,4 +571,112 @@ model DevolucionItem {
 
   @@index([devolucionId])
   @@map("devolucion_items")
+}
+
+// ==========================================
+// MODELOS DE CONTACTO Y MENSAJERÍA ASÍNCRONA
+// ==========================================
+
+enum EstadoMensajeContacto {
+  NUEVO
+  LEIDO
+  RESPONDIDO
+  ARCHIVADO
+}
+
+enum EstadoOutbox {
+  PENDIENTE
+  PROCESANDO
+  PUBLICADO
+  FALLIDO
+}
+
+enum EstadoNotificacion {
+  PENDIENTE
+  ENVIANDO
+  ENVIADA
+  FALLIDA
+}
+
+model MensajeContacto {
+  id             String                @id @default(cuid())
+  nombre         String
+  email          String
+  telefono       String?
+  asunto         String?
+  mensaje        String
+  estado         EstadoMensajeContacto @default(NUEVO)
+  notaInterna    String?
+  respondidoEn   DateTime?
+  idempotencyKey String?               @unique
+  ip             String?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  @@index([estado])
+  @@index([email])
+  @@index([createdAt])
+  @@map("mensajes_contacto")
+}
+
+model OutboxEvent {
+  id            String       @id @default(cuid())
+  eventId       String       @unique @default(uuid())
+  eventType     String
+  version       Int          @default(1)
+  aggregateType String
+  aggregateId   String
+  payload       Json
+  headers       Json?
+  status        EstadoOutbox @default(PENDIENTE)
+  attempts      Int          @default(0)
+  availableAt   DateTime     @default(now())
+  lockedAt      DateTime?
+  publishedAt   DateTime?
+  lastError     String?
+  correlationId String?
+  causationId   String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([status, availableAt])
+  @@index([aggregateType, aggregateId])
+  @@index([eventType])
+  @@map("outbox_events")
+}
+
+model EventoProcesado {
+  id          String   @id @default(cuid())
+  consumer    String
+  eventId     String
+  processedAt DateTime @default(now())
+
+  @@unique([consumer, eventId])
+  @@index([processedAt])
+  @@map("eventos_procesados")
+}
+
+model Notificacion {
+  id                String             @id @default(cuid())
+  eventId           String
+  eventType         String
+  tipo              String
+  aggregateType     String
+  aggregateId       String
+  destinatario      String
+  asunto            String
+  estado            EstadoNotificacion @default(PENDIENTE)
+  intentos          Int                @default(0)
+  error             String?
+  providerMessageId String?
+  payload           Json
+  enviadaEn         DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  @@unique([eventId, tipo, destinatario])
+  @@index([estado, createdAt])
+  @@index([aggregateType, aggregateId])
+  @@index([eventType])
+  @@map("notificaciones")
 }

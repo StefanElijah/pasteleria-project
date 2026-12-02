@@ -1,0 +1,20 @@
+<h1 style="margin:0 0 8px;font-size:22px;color:#9f1239;">Actualización de envío</h1>
+<p style="margin:0 0 16px;color:#3f3f46;">Hola {{nombre}},</p>
+<p style="margin:0 0 20px;color:#3f3f46;">El envío de tu pedido <strong>{{numeroPedido}}</strong> se actualizó.</p>
+
+<div style="background:#fff1f2;border-radius:10px;padding:16px;margin-bottom:20px;text-align:center;">
+  <p style="margin:0;font-size:13px;color:#71717a;">Estado del envío</p>
+  <p style="margin:6px 0 0;font-size:22px;font-weight:700;color:#9f1239;">{{estadoLabel}}</p>
+</div>
+
+<table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
+  {{#if tracking}}<tr><td style="padding:6px 0;color:#71717a;">Tracking</td><td style="padding:6px 0;text-align:right;font-weight:600;">{{tracking}}</td></tr>{{/if}}
+  {{#if empresa}}<tr><td style="padding:6px 0;color:#71717a;">Empresa</td><td style="padding:6px 0;text-align:right;">{{empresa}}</td></tr>{{/if}}
+  <tr><td style="padding:6px 0;color:#71717a;">Entrega estimada</td><td style="padding:6px 0;text-align:right;">{{fechaEntrega}}</td></tr>
+</table>
+
+<p style="margin:0 0 20px;">
+  <a href="{{enlacePedido}}" style="display:inline-block;background:#e11d48;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600;">Seguir mi pedido</a>
+</p>
+
+<p style="margin:0;color:#71717a;font-size:13px;">¿Necesitas ayuda? Escríbenos a {{contactoEmail}}.</p>

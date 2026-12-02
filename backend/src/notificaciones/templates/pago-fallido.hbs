@@ -1,0 +1,16 @@
+<h1 style="margin:0 0 8px;font-size:22px;color:#b45309;">No pudimos confirmar el pago</h1>
+<p style="margin:0 0 16px;color:#3f3f46;">Hola {{nombre}},</p>
+<p style="margin:0 0 20px;color:#3f3f46;">El pago de tu pedido no se completó. Tu reserva sigue guardada, pero necesitamos que intentes pagar nuevamente.</p>
+
+<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:16px;margin-bottom:20px;">
+  <p style="margin:0;font-size:13px;color:#71717a;">Pedido</p>
+  <p style="margin:4px 0 8px;font-size:20px;font-weight:700;color:#92400e;">{{numeroPedido}}</p>
+  <p style="margin:0;font-size:13px;color:#71717a;">Total pendiente</p>
+  <p style="margin:4px 0 0;font-size:20px;font-weight:700;color:#92400e;">{{totalFormateado}}</p>
+</div>
+
+<p style="margin:0 0 20px;">
+  <a href="{{enlacePago}}" style="display:inline-block;background:#d97706;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600;">Reintentar pago</a>
+</p>
+
+<p style="margin:0;color:#71717a;font-size:13px;">Si el problema persiste, escríbenos a {{contactoEmail}} o por WhatsApp al {{telefono}}.</p>

@@ -8,6 +8,7 @@ async function bootstrap() {
   app.use(cookieParser());
   app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
   app.setGlobalPrefix('api');
+  app.enableShutdownHooks();
 
   const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:3000')
     .split(',')
@@ -23,7 +24,12 @@ async function bootstrap() {
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Cart-Id'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'X-Cart-Id',
+      'Idempotency-Key',
+    ],
   });
 
   await app.listen(process.env.PORT ?? 3001);

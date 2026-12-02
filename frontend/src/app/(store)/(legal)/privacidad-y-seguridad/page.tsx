@@ -1,3 +1,5 @@
+import { CONTACT_INFO } from '@/lib/contact';
+
 export default function PrivacidadSeguridadPage() {
     return (
         <>
@@ -33,9 +35,9 @@ export default function PrivacidadSeguridadPage() {
                 <p>Esta Política está basada en la Ley 19.628 y adapta principios de la futura Ley 21.719.</p>
 
                 <h2>10. Contacto</h2>
-                <p>Correo: <a href="mailto:email@milsabores.cl">email@milsabores.cl</a><br />
-                    Teléfono: +56 9 1234 5678<br />
-                    Dirección: [Dirección completa]</p>
+                <p>Correo: <a href={`mailto:${CONTACT_INFO.email}`}>{CONTACT_INFO.email}</a><br />
+                    Teléfono: <a href={`tel:${CONTACT_INFO.phoneE164}`}>{CONTACT_INFO.phoneDisplay}</a><br />
+                    Dirección: {CONTACT_INFO.address}</p>
             </div>
         </>
     );

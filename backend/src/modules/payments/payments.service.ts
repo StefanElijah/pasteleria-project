@@ -8,6 +8,8 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { CartService } from '@modules/sales/cart/cart.service';
+import { OutboxService } from '../../messaging/outbox/outbox.service';
+import { EVENT_TYPES } from '../../messaging/events/event-types';
 import { StripeProvider } from './providers/stripe.provider';
 import { CheckoutSessionInfo } from './providers/payment-provider.interface';
 
@@ -20,6 +22,7 @@ export class PaymentsService {
     private readonly config: ConfigService,
     private readonly stripe: StripeProvider,
     private readonly cartService: CartService,
+    private readonly outbox: OutboxService,
   ) {}
 
   async createStripeCheckout(
@@ -177,17 +180,17 @@ export class PaymentsService {
     };
   }
 
-    async handleStripeWebhook(rawBody: Buffer, signature: string) {
-        if (!signature) throw new BadRequestException('Falta la firma de Stripe');
+  async handleStripeWebhook(rawBody: Buffer, signature: string) {
+    if (!signature) throw new BadRequestException('Falta la firma de Stripe');
 
-        let event;
-        try {
-            event = this.stripe.constructWebhookEvent(rawBody, signature);
-        } catch {
-            throw new BadRequestException('Firma de webhook inválida');
-        }
+    let event;
+    try {
+      event = this.stripe.constructWebhookEvent(rawBody, signature);
+    } catch {
+      throw new BadRequestException('Firma de webhook inválida');
+    }
 
-        await this.recordWebhookEvent(event.id, event.type, event);
+    await this.recordWebhookEvent(event.id, event.type, event);
 
     switch (event.type) {
       case 'checkout.session.completed':
@@ -274,6 +277,17 @@ export class PaymentsService {
         },
       });
 
+      await this.outbox.enqueue(tx, {
+        eventType: EVENT_TYPES.PAGO_CONFIRMADO,
+        aggregateType: 'Pedido',
+        aggregateId: pedidoActualizado.id,
+        payload: {
+          pedidoId: pedidoActualizado.id,
+          pagoId: pagoActualizado.id,
+          cartId: pedidoActualizado.cartId || null,
+        },
+      });
+
       return { pagoActualizado, pedidoActualizado };
     });
 
@@ -305,6 +319,17 @@ export class PaymentsService {
           data: { estadoPago: estado },
         });
       }
+
+      await this.outbox.enqueue(tx, {
+        eventType: EVENT_TYPES.PAGO_FALLIDO,
+        aggregateType: 'Pedido',
+        aggregateId: pago.pedidoId,
+        payload: {
+          pedidoId: pago.pedidoId,
+          pagoId: pago.id,
+          estado,
+        },
+      });
     });
   }
 
@@ -334,6 +359,16 @@ export class PaymentsService {
       await tx.pedido.update({
         where: { id: pago.pedidoId },
         data: { estadoPago: 'REEMBOLSADO' },
+      });
+
+      await this.outbox.enqueue(tx, {
+        eventType: EVENT_TYPES.PAGO_REEMBOLSADO,
+        aggregateType: 'Pedido',
+        aggregateId: pago.pedidoId,
+        payload: {
+          pedidoId: pago.pedidoId,
+          pagoId: pago.id,
+        },
       });
     });
   }
